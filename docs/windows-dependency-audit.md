@@ -1,7 +1,11 @@
 # Windows dependency and asset audit
 
+> Historical reference only. Windows development is frozen, and its CI,
+> signing, and distribution workflows have been removed. The versions below
+> describe the archived source and are not maintained.
+
 Audit date: 2026-07-16
-Scope: Windows `1.3.0` source, MSIX, and `TokenMeterSetup.exe`
+Historical scope: Windows `1.3.0` source, MSIX, and `TokenMeterSetup.exe`
 
 ## Runtime dependencies
 
@@ -14,12 +18,12 @@ Scope: Windows `1.3.0` source, MSIX, and `TokenMeterSetup.exe`
 | SourceGear.sqlite3 / SQLite | 3.50.4.2 | SQLite public domain dedication and blessing | Native SQLite binary included by SQLitePCLRaw. |
 
 Exact direct and transitive package versions and content hashes are committed in
-the six `packages.lock.json` files under `Windows/`. Release restore uses locked
-mode and fails if a dependency would change.
+the six `packages.lock.json` files under `Windows/`. The retired release
+workflow used locked restore mode and failed if a dependency would change.
 
 Test-only packages (`xunit`, `Microsoft.NET.Test.Sdk`, and their dependencies)
 and build-only Windows SDK packages are not shipped as application runtime
-components. Their versions remain locked for reproducible CI.
+components. Their locked versions are retained as historical reference.
 
 ## Assets and trademarks
 
@@ -33,4 +37,5 @@ components. Their versions remain locked for reproducible CI.
 
 The notices required for redistributed components are maintained in
 [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md). Dependency or asset
-changes must update this audit before a release is approved.
+changes for supported macOS builds follow the current release runbook; the
+Windows audit is retained as an unchanged dependency snapshot.

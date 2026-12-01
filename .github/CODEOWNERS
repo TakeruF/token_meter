@@ -1,7 +1,5 @@
-# Release and signing surfaces require the signing approver's review.
+# Active maintenance and release surfaces require maintainer review.
 /.github/ @TakeruF
-/Windows/ @TakeruF
-/CODE_SIGNING.md @TakeruF
 /SECURITY.md @TakeruF
 /THIRD-PARTY-NOTICES.md @TakeruF
 /CODE_OF_CONDUCT.md @TakeruF

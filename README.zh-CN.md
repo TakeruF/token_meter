@@ -190,8 +190,8 @@ swift test --package-path TokenMeterCore
 fixture 虽由真实数据生成，但**提示词正文、响应正文、凭据、个人信息已被完全去除**
 （`TokenMeterCore/Tests/TokenMeterCoreTests/Fixtures/`）。
 
-Windows 版的测试位于 `Windows/` 下的 .NET 一侧，并共用这些匿名化 fixture。
-运行方法请参见 [Windows/README.md](Windows/README.md)。
+Windows 版测试仅作为参考保留在 `Windows/` 下，不再通过 CI 运行。
+归档范围请参见 [Windows/README.md](Windows/README.md)。
 
 ## 初始设置
 

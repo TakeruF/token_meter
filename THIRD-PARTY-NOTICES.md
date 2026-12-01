@@ -59,7 +59,11 @@ Meter does not alter it.
 
 ---
 
-## Windows
+## Archived Windows source
+
+Windows development and distribution have ended. The following entries record
+the dependencies of the archived source; they are not part of the current
+macOS distribution.
 
 ### Microsoft.WindowsAppSDK 2.2.0
 
