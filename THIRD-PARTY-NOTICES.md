@@ -11,7 +11,7 @@ not redistributed and are therefore not listed.
 
 ## macOS
 
-### Sparkle 2.9.4
+### Sparkle 2.10.1
 
 <https://github.com/sparkle-project/Sparkle> — MIT License.
 Embedded as `Sparkle.framework` inside `TokenMeter.app` and used for
@@ -59,7 +59,11 @@ Meter does not alter it.
 
 ---
 
-## Windows
+## Archived Windows source
+
+Windows development and distribution have ended. The following entries record
+the dependencies of the archived source; they are not part of the current
+macOS distribution.
 
 ### Microsoft.WindowsAppSDK 2.2.0
 

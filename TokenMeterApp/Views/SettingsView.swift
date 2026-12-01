@@ -53,13 +53,6 @@ struct SettingsView: View {
                 Toggle(isOn: $settings.showCopilotCli) {
                     ProviderLabel(providerID: .copilotCli, font: .body, iconSize: 15)
                 }
-                .onChange(of: settings.showCopilotCli) { _, on in
-                    guard on else { return }
-                    Task {
-                        await monitor.detectDataSources()
-                        await monitor.refresh(reason: .manual)
-                    }
-                }
                 Text("GitHub Copilot CLI counts tokens only, and its models overlap Claude Code — enable it if you use Copilot in the terminal.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -165,12 +158,6 @@ struct SettingsView: View {
 
             Section("Claude plan usage") {
                 Toggle("Use Claude Code sign-in for usage checks", isOn: $settings.claudeOAuthUsageEnabled)
-                    .onChange(of: settings.claudeOAuthUsageEnabled) { _, _ in
-                        Task {
-                            await monitor.detectDataSources()
-                            await monitor.refresh(reason: .manual)
-                        }
-                    }
                 Label(
                     "When enabled, Token Meter reads Claude Code-credentials from macOS Keychain and sends the access token only to api.anthropic.com/api/oauth/usage. The token is never stored, logged, or included in the widget snapshot.",
                     systemImage: "lock.shield"
@@ -193,6 +180,7 @@ struct SettingsView: View {
                     }
                 }
             }
+            .disabled(!settings.showClaudeCode)
 
             Section("Time windows") {
                 Toggle("Show the 5-hour window", isOn: $settings.showFiveHourWindow)
@@ -314,7 +302,7 @@ struct SettingsView: View {
     /// a later refresh was denied, since the approval can be withdrawn in Keychain
     /// Access, or lost when the app is replaced by a differently signed build.
     private var needsKeychainGrant: Bool {
-        guard settings.claudeOAuthUsageEnabled else { return false }
+        guard settings.showClaudeCode, settings.claudeOAuthUsageEnabled else { return false }
         if monitor.states[.claudeCode]?.snapshot?.quotaError == .keychainAccessDenied { return true }
         return !settings.claudeKeychainGranted
     }

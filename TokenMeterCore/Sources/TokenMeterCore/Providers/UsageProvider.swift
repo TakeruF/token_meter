@@ -6,9 +6,9 @@ public protocol UsageProvider: Sendable {
 
     func checkAvailability() async -> ProviderAvailability
     func fetchCurrentUsage(forceRefresh: Bool) async throws -> UsageSnapshot
-    func startMonitoring(
-        onUpdate: @escaping @Sendable (UsageSnapshot) -> Void
-    ) async throws
+    /// Signals log changes without fetching usage. The owner checks whether the
+    /// provider is still enabled before starting any reads or network requests.
+    func startMonitoring(onChange: @escaping @Sendable () -> Void) async throws
     func stopMonitoring() async
 }
 

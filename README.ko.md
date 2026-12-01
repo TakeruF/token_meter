@@ -194,8 +194,8 @@ swift test --package-path TokenMeterCore
 fixture는 실제 데이터에서 생성했지만 **프롬프트 본문·응답 본문·자격 증명·개인정보는 완전히
 제거**되어 있습니다(`TokenMeterCore/Tests/TokenMeterCoreTests/Fixtures/`).
 
-Windows 버전의 테스트는 `Windows/` 아래 .NET 쪽에 있으며, 이 익명화 fixture를 공유합니다.
-실행 방법은 [Windows/README.md](Windows/README.md)를 참조하세요.
+Windows 버전의 테스트는 `Windows/` 아래에 참고용으로 보관하며 CI에서는 실행하지 않습니다.
+보관 범위는 [Windows/README.md](Windows/README.md)를 참조하세요.
 
 ## 초기 설정
 

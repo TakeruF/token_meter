@@ -1,6 +1,8 @@
 # Contributing
 
 Contributions are welcome through GitHub pull requests.
+Current development and support target macOS. The source under `Windows/` is
+archived for reference and has no CI, signing, or distribution workflow.
 
 - Do not include prompts, responses, credentials, real user paths, or other
   personal data in code, tests, fixtures, issues, or logs.
@@ -12,8 +14,8 @@ Contributions are welcome through GitHub pull requests.
 - Release workflows, package manifests, installers, and dependency changes
   require explicit review because they affect signed artifacts.
 
-The responsibilities used for code signing are documented in
-[the Code signing policy](CODE_SIGNING.md).
+The current macOS signing and release process is documented in
+[the release runbook](docs/release-runbook.md).
 
 Participation in this project is governed by the
 [Code of Conduct](CODE_OF_CONDUCT.md).

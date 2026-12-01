@@ -200,8 +200,8 @@ The fixtures are generated from real data, but **prompt bodies, response bodies,
 personal information are completely stripped**
 (`TokenMeterCore/Tests/TokenMeterCoreTests/Fixtures/`).
 
-The Windows tests live on the .NET side under `Windows/` and share the same anonymized fixtures.
-See [Windows/README.md](Windows/README.md) for how to run them.
+The archived Windows tests remain under `Windows/` for reference and are not run in CI.
+See [Windows/README.md](Windows/README.md) for the archive's scope.
 
 ## Getting set up
 

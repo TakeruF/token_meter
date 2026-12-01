@@ -9,8 +9,6 @@ assignees: ""
 ## Platform
 
 - [ ] macOS
-- [ ] Windows
-- [ ] Both / not platform-specific
 
 ## Problem
 

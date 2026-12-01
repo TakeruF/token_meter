@@ -267,6 +267,12 @@ struct MainWindowView: View {
         .onChange(of: settings.appLanguage) { _, _ in
             monitor.publishSnapshot()
         }
+        .onChange(of: settings.enabledProviders()) { _, _ in
+            Task { await monitor.providerSettingsChanged() }
+        }
+        .onChange(of: settings.claudeOAuthUsageEnabled) { _, _ in
+            Task { await monitor.providerSettingsChanged() }
+        }
     }
 
     private var shouldShowOnboarding: Bool {

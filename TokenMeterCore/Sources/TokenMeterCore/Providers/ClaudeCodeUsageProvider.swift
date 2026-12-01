@@ -205,16 +205,9 @@ public actor ClaudeCodeUsageProvider: UsageProvider {
         )
     }
 
-    public func startMonitoring(onUpdate: @escaping @Sendable (UsageSnapshot) -> Void) async throws {
+    public func startMonitoring(onChange: @escaping @Sendable () -> Void) async throws {
         guard watcher == nil else { return }
-        let w = DirectoryWatcher(paths: [projectsRoot.path], debounce: 3.0) { [weak self] in
-            guard let self else { return }
-            Task {
-                if let snapshot = try? await self.fetchCurrentUsage() {
-                    onUpdate(snapshot)
-                }
-            }
-        }
+        let w = DirectoryWatcher(paths: [projectsRoot.path], debounce: 3.0, onChange: onChange)
         w.start()
         watcher = w
     }

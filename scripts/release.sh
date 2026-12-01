@@ -43,21 +43,34 @@ prepare_release() {
 
 find_sparkle_tool() {
     local tool_name="$1"
+    local framework_plist="$ARCHIVE_PATH/Products/Applications/TokenMeter.app/Contents/Frameworks/Sparkle.framework/Resources/Info.plist"
+    local expected_version
+    expected_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$framework_plist")"
+    local -a candidates
     local tool
+    local artifact_plist
+    local tool_version
 
-    if [[ -n "${SPARKLE_BIN_DIR:-}" && -x "$SPARKLE_BIN_DIR/$tool_name" ]]; then
-        echo "$SPARKLE_BIN_DIR/$tool_name"
-        return
+    if [[ -n "${SPARKLE_BIN_DIR:-}" ]]; then
+        candidates=("$SPARKLE_BIN_DIR/$tool_name")
+    else
+        candidates=("${(@f)$(find "$ROOT_DIR/build" "$HOME/Library/Developer/Xcode/DerivedData" \
+            -path "*/SourcePackages/artifacts/sparkle/Sparkle/bin/$tool_name" \
+            -type f -print 2>/dev/null)}")
     fi
 
-    tool="$(find "$HOME/Library/Developer/Xcode/DerivedData" \
-        -path "*/SourcePackages/artifacts/sparkle/Sparkle/bin/$tool_name" \
-        -type f -print -quit 2>/dev/null)"
-    if [[ -z "$tool" ]]; then
-        echo "Sparkle tool '$tool_name' was not found. Resolve Swift packages first or set SPARKLE_BIN_DIR." >&2
-        return 1
-    fi
-    echo "$tool"
+    for tool in "${candidates[@]}"; do
+        [[ -x "$tool" ]] || continue
+        artifact_plist="${tool:h:h}/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework/Resources/Info.plist"
+        tool_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$artifact_plist" 2>/dev/null)" || continue
+        if [[ "$tool_version" == "$expected_version" ]]; then
+            echo "$tool"
+            return
+        fi
+    done
+
+    echo "Sparkle $expected_version tool '$tool_name' was not found. Resolve the matching package or set SPARKLE_BIN_DIR to its bin directory." >&2
+    return 1
 }
 
 generate_update_feed() {

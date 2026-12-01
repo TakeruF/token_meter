@@ -9,7 +9,6 @@ assignees: ""
 ## Platform
 
 - [ ] macOS
-- [ ] Windows
 
 ## Version
 

@@ -71,6 +71,7 @@ final class UsageMonitor {
     private var refreshTimer: Timer?
     private var dayChangeObserver: NSObjectProtocol?
     private var wakeObserver: NSObjectProtocol?
+    private var isMonitoring = false
     /// Guards against overlapping refreshes (a burst of file events plus a timer tick).
     private var refreshTask: Task<Void, Never>?
     /// Snapshot writes are small but asynchronous. Chaining them prevents an older
@@ -120,17 +121,18 @@ final class UsageMonitor {
 
     func start() async {
         guard store != nil else { return }
-        await claudeProvider?.setOAuthUsageEnabled(settings.claudeOAuthUsageEnabled)
         await notifications.requestAuthorizationIfNeeded()
         await detectDataSources()
         await refresh(reason: .launch)
-        startWatching()
+        isMonitoring = true
+        await updateProviderConfiguration()
         scheduleTimer()
         observeSystemEvents()
         pruneHistory()
     }
 
     func stop() async {
+        isMonitoring = false
         refreshTimer?.invalidate()
         for provider in providers.values { await provider.stopMonitoring() }
         if let dayChangeObserver { NotificationCenter.default.removeObserver(dayChangeObserver) }
@@ -150,7 +152,7 @@ final class UsageMonitor {
 
     /// Re-runs availability detection for every provider (Settings > "Re-detect").
     func detectDataSources() async {
-        await claudeProvider?.setOAuthUsageEnabled(settings.claudeOAuthUsageEnabled)
+        await updateProviderConfiguration()
         for (id, provider) in providers {
             let availability = await provider.checkAvailability()
             var state = states[id] ?? ProviderState(id: id, availability: availability)
@@ -161,9 +163,17 @@ final class UsageMonitor {
 
     // MARK: - Refresh
 
+    /// Apply provider choices immediately, including while a refresh is running.
+    func providerSettingsChanged() async {
+        await detectDataSources()
+        publishSnapshot()
+        await refresh(reason: .manual)
+    }
+
     /// Serialized: a refresh already in flight is awaited rather than duplicated, so
     /// a burst of file-system events cannot stack up parallel scans of the same logs.
     func refresh(reason: RefreshReason) async {
+        await updateProviderConfiguration()
         if let existing = refreshTask {
             await existing.value
             // A manual tap should still produce a fresh read after the in-flight one.
@@ -173,8 +183,6 @@ final class UsageMonitor {
         let task = Task { @MainActor in
             isRefreshing = true
             defer { isRefreshing = false }
-
-            await claudeProvider?.setOAuthUsageEnabled(settings.claudeOAuthUsageEnabled)
 
             await withTaskGroup(of: (UsageProviderID, Result<UsageSnapshot, Error>).self) { group in
                 for (id, provider) in providers where settings.enabledProviders().contains(id) {
@@ -213,8 +221,9 @@ final class UsageMonitor {
         for id: UsageProviderID,
         refreshReason: RefreshReason
     ) async {
-        guard let provider = providers[id] else { return }
+        guard settings.enabledProviders().contains(id), let provider = providers[id] else { return }
         let availability = await provider.checkAvailability()
+        guard settings.enabledProviders().contains(id) else { return }
         var state = states[id] ?? ProviderState(id: id, availability: availability)
 
         switch result {
@@ -352,14 +361,22 @@ final class UsageMonitor {
 
     // MARK: - Triggers
 
-    private func startWatching() {
-        for (_, provider) in providers {
-            Task {
-                try? await provider.startMonitoring { [weak self] _ in
-                    Task { @MainActor in
-                        await self?.refresh(reason: .logChange)
+    private func updateProviderConfiguration() async {
+        await claudeProvider?.setOAuthUsageEnabled(
+            settings.showClaudeCode && settings.claudeOAuthUsageEnabled
+        )
+        guard isMonitoring else { return }
+
+        for (id, provider) in providers {
+            if settings.enabledProviders().contains(id) {
+                try? await provider.startMonitoring { [weak self] in
+                    Task { @MainActor [weak self] in
+                        guard let self, self.settings.enabledProviders().contains(id) else { return }
+                        await self.refresh(reason: .logChange)
                     }
                 }
+            } else {
+                await provider.stopMonitoring()
             }
         }
     }
