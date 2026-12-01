@@ -9,13 +9,14 @@ import TokenMeterCore
 /// invented, and no step ever asks for a token or a password.
 struct SetupView: View {
     let monitor: UsageMonitor
+    @State private var settings = AppSettings.shared
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 intro
 
-                ForEach(UsageProviderID.allCases) { id in
+                ForEach(UsageProviderID.allCases.filter { settings.enabledProviders().contains($0) }) { id in
                     ConnectionCard(
                         providerID: id,
                         state: monitor.states[id],
