@@ -60,6 +60,10 @@ scripts/release.sh prepare
 
 このコマンドは、テスト、archive、Developer ID 署名済み export、署名検証、Apple Notary Service への upload を実行します。
 
+`finish` はarchive内のSparkleと同じバージョンの`generate_appcast`と`generate_keys`だけを使用します。
+`build/`とXcodeのDerivedDataにあるSPM成果物を検索し、古いバージョンのツールは除外します。
+`SPARKLE_BIN_DIR`を指定する場合も、対応するSparkle配布物の`bin`ディレクトリを使ってください。
+
 `Config/ExportOptions-Notarize.plist` の `destination=upload` は Apple へ直接アップロードするため、`build/notarize-upload` が残らないことがあります。これは正常です。`xcrun notarytool` の別プロファイルを作る必要はありません。
 
 Apple の処理が完了したら、次を実行します。
