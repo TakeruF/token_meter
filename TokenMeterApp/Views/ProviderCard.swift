@@ -92,7 +92,27 @@ struct ProviderCard: View {
                 }
             }
         } else {
-            noQuotaSection
+            codexQuotaWaitingSection
+        }
+    }
+
+    private var codexQuotaWaitingSection: some View {
+        let didReset = snapshot?.isAwaitingQuotaAfterReset(
+            preferWeekly: settings.menuBarLimitWindow == .weekly
+        ) == true
+        return HStack(spacing: 6) {
+            Image(systemName: didReset ? "clock.arrow.circlepath" : "clock")
+                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(AppLocalization.string(didReset ? "Quota reset" : "No quota info"))
+                    .font(.callout.weight(.medium))
+                Text(AppLocalization.string(didReset
+                    ? "The quota has reset. Waiting for updated usage information."
+                    : "Codex usage limits have not been loaded yet. Waiting for usage information from Codex."))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -230,7 +250,7 @@ struct ProviderCard: View {
         return fiveHour?.resetsAt == resetsAt || weekly?.resetsAt == resetsAt
     }
 
-    /// Claude Code path: it publishes no quota locally, so we say exactly that
+    /// Providers whose local logs publish no quota: say exactly that
     /// rather than showing 0% or a guess. The token windows below are still real
     /// counts — the sentence has to keep those two things apart.
     private var noQuotaSection: some View {

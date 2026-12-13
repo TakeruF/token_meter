@@ -103,6 +103,11 @@ public struct UsageSnapshot: Codable, Identifiable, Sendable, Equatable {
     public let sparkShortWindow: UsageWindow?
     public let sparkWeeklyWindow: UsageWindow?
 
+    /// Codex windows removed after their reset deadline. Keep only the deadline
+    /// so the UI can explain the missing quota without displaying a stale ratio.
+    public let expiredShortWindowResetsAt: Date?
+    public let expiredWeeklyWindowResetsAt: Date?
+
     /// Time the quota was observed: the Codex log event time or Claude OAuth fetch time.
     public let quotaUpdatedAt: Date?
     /// Metadata for quota data fetched through the Claude Code OAuth credential.
@@ -154,6 +159,12 @@ public struct UsageSnapshot: Codable, Identifiable, Sendable, Equatable {
         return preferWeekly ? (weeklyWindow ?? shortWindow) : (shortWindow ?? weeklyWindow)
     }
 
+    public func isAwaitingQuotaAfterReset(preferWeekly: Bool) -> Bool {
+        guard provider == .codex, displayQuotaWindow(preferWeekly: preferWeekly) == nil else { return false }
+        if usesCodexWeeklyAccountLimit { return expiredWeeklyWindowResetsAt != nil }
+        return expiredShortWindowResetsAt != nil || expiredWeeklyWindowResetsAt != nil
+    }
+
     public let source: UsageSource
 
     public init(
@@ -174,6 +185,8 @@ public struct UsageSnapshot: Codable, Identifiable, Sendable, Equatable {
         sonnetWeeklyWindow: UsageWindow? = nil,
         sparkShortWindow: UsageWindow? = nil,
         sparkWeeklyWindow: UsageWindow? = nil,
+        expiredShortWindowResetsAt: Date? = nil,
+        expiredWeeklyWindowResetsAt: Date? = nil,
         quotaUpdatedAt: Date? = nil,
         quotaIsCached: Bool = false,
         quotaError: ClaudeUsageError? = nil,
@@ -200,6 +213,8 @@ public struct UsageSnapshot: Codable, Identifiable, Sendable, Equatable {
         self.sonnetWeeklyWindow = sonnetWeeklyWindow
         self.sparkShortWindow = sparkShortWindow
         self.sparkWeeklyWindow = sparkWeeklyWindow
+        self.expiredShortWindowResetsAt = expiredShortWindowResetsAt
+        self.expiredWeeklyWindowResetsAt = expiredWeeklyWindowResetsAt
         self.quotaUpdatedAt = quotaUpdatedAt
         self.quotaIsCached = quotaIsCached
         self.quotaError = quotaError

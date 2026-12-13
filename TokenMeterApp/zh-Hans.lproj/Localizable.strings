@@ -155,6 +155,9 @@
 "No data" = "无数据";
 "%@%% quota left" = "额度剩余 %@%%";
 "No quota info" = "无额度信息";
+"Quota reset" = "额度已重置";
+"The quota has reset. Waiting for updated usage information." = "额度已重置。正在等待最新用量信息。";
+"Codex usage limits have not been loaded yet. Waiting for usage information from Codex." = "尚未获取 Codex 额度信息。正在等待 Codex 更新用量信息。";
 "Total tokens by provider" = "各服务商 Token 总数";
 "Tokens by model" = "各模型 Token 数";
 "Daily token usage by provider" = "各服务商每日 Token 用量";

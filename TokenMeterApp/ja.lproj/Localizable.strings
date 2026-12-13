@@ -155,6 +155,9 @@
 "No data" = "データなし";
 "%@%% quota left" = "利用枠 %@%% 残り";
 "No quota info" = "利用枠情報なし";
+"Quota reset" = "利用枠リセット";
+"The quota has reset. Waiting for updated usage information." = "利用枠がリセットされました。最新情報の更新を待っています。";
+"Codex usage limits have not been loaded yet. Waiting for usage information from Codex." = "Codexの利用枠情報はまだ取得できていません。情報の更新を待っています。";
 "Total tokens by provider" = "プロバイダー別の合計トークン数";
 "Tokens by model" = "モデル別トークン数";
 "Daily token usage by provider" = "プロバイダー別の日次トークン利用量";

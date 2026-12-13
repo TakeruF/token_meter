@@ -155,6 +155,9 @@
 "No data" = "데이터 없음";
 "%@%% quota left" = "한도 %@%% 남음";
 "No quota info" = "한도 정보 없음";
+"Quota reset" = "한도 초기화됨";
+"The quota has reset. Waiting for updated usage information." = "사용 한도가 초기화되었습니다. 최신 사용량 정보를 기다리고 있습니다.";
+"Codex usage limits have not been loaded yet. Waiting for usage information from Codex." = "아직 Codex 사용 한도 정보를 가져오지 못했습니다. Codex의 사용량 정보 업데이트를 기다리고 있습니다.";
 "Total tokens by provider" = "제공자별 총 토큰";
 "Tokens by model" = "모델별 토큰";
 "Daily token usage by provider" = "제공자별 일일 토큰 사용량";

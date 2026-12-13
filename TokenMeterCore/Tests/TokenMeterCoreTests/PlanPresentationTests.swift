@@ -17,6 +17,8 @@ final class PlanPresentationTests: XCTestCase {
         let snapshot = UsageSnapshot(provider: .codex, timestamp: Date(), shortWindow: short, planType: "prolite", source: .localLog)
         XCTAssertNil(snapshot.displayQuotaWindow(preferWeekly: false))
         XCTAssertNil(snapshot.displayQuotaWindow(preferWeekly: true))
+        XCTAssertFalse(snapshot.isAwaitingQuotaAfterReset(preferWeekly: true),
+                       "A missing account quota alone is not evidence of a reset")
     }
 
     func testOtherPlansAndProvidersRetainSelectedWindowAndFallback() {
