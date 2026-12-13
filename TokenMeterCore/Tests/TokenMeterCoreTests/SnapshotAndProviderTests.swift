@@ -488,17 +488,40 @@ final class QuotaRecoveryTests: XCTestCase {
         try FileManager.default.createDirectory(at: dayDir, withIntermediateDirectories: true)
 
         // resets_at is in the past.
+        let expiredReset = Int(Date().addingTimeInterval(-3600).timeIntervalSince1970)
         let line = """
-        {"timestamp":"2026-07-14T10:00:00.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":100,"cached_input_tokens":0,"output_tokens":10,"reasoning_output_tokens":5,"total_tokens":110}},"rate_limits":{"primary":{"used_percent":26.0,"window_minutes":10080,"resets_at":\(Int(Date().addingTimeInterval(-3600).timeIntervalSince1970))},"secondary":null,"plan_type":"pro"}}}
+        {"timestamp":"2026-07-14T10:00:00.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":100,"cached_input_tokens":0,"output_tokens":10,"reasoning_output_tokens":5,"total_tokens":110}},"rate_limits":{"primary":{"used_percent":26.0,"window_minutes":10080,"resets_at":\(expiredReset)},"secondary":null,"plan_type":"pro"}}}
         """
+        let file = dayDir.appendingPathComponent("rollout-2026-07-14T10-00-00-019f5f87-eeb1-7493-96fc-7dbf947babbb.jsonl")
         try Data((line + "\n").utf8)
-            .write(to: dayDir.appendingPathComponent("rollout-2026-07-14T10-00-00-019f5f87-eeb1-7493-96fc-7dbf947babbb.jsonl"))
+            .write(to: file)
 
         let provider = CodexUsageProvider(sessionsRoot: root, store: store)
         let snapshot = try await provider.fetchCurrentUsage()
 
         XCTAssertNil(snapshot.weeklyWindow, "an expired quota reading must not be shown as current")
         XCTAssertFalse(snapshot.hasQuotaInformation)
+        XCTAssertEqual(snapshot.expiredWeeklyWindowResetsAt, Date(timeIntervalSince1970: Double(expiredReset)))
+        XCTAssertTrue(snapshot.isAwaitingQuotaAfterReset(preferWeekly: true))
+
+        // Restarting with no new lines must preserve the reason the quota is absent.
+        let restarted = CodexUsageProvider(sessionsRoot: root, store: store)
+        let recovered = try await restarted.fetchCurrentUsage()
+        XCTAssertTrue(recovered.isAwaitingQuotaAfterReset(preferWeekly: false))
+
+        // The next published reading, including a real zero, ends the waiting state.
+        let nextReset = Int(Date().addingTimeInterval(7 * 86_400).timeIntervalSince1970)
+        let updatedLine = """
+        {"timestamp":"\(ISO8601DateFormatter().string(from: Date()))","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"limit_id":"codex","primary":{"used_percent":0.0,"window_minutes":10080,"resets_at":\(nextReset)},"secondary":null,"plan_type":"pro"}}}
+        """
+        let handle = try FileHandle(forWritingTo: file)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data((updatedLine + "\n").utf8))
+        try handle.close()
+        let updated = try await restarted.fetchCurrentUsage()
+        XCTAssertEqual(updated.weeklyWindow?.remainingRatio, 1)
+        XCTAssertNil(updated.expiredWeeklyWindowResetsAt)
+        XCTAssertFalse(updated.isAwaitingQuotaAfterReset(preferWeekly: true))
     }
 }
 

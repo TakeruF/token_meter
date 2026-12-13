@@ -257,6 +257,8 @@ public actor CodexUsageProvider: UsageProvider {
             weeklyWindow: weekly,
             sparkShortWindow: expireIfReset(lastSparkShortWindow, now: now),
             sparkWeeklyWindow: expireIfReset(lastSparkWeeklyWindow, now: now),
+            expiredShortWindowResetsAt: short == nil ? lastShortWindow?.resetsAt : nil,
+            expiredWeeklyWindowResetsAt: weekly == nil ? lastWeeklyWindow?.resetsAt : nil,
             quotaUpdatedAt: [
                 short == nil ? nil : lastShortWindowTimestamp,
                 weekly == nil ? nil : lastWeeklyWindowTimestamp,

@@ -6,6 +6,23 @@
         <description>Token Meter release updates</description>
         <language>en</language>
         <item>
+            <title>1.3.2</title>
+            <pubDate>Sun, 13 Dec 2026 12:03:31 +0900</pubDate>
+            <link>https://github.com/TakeruF/token_meter/releases/tag/v1.3.2</link>
+            <sparkle:version>27</sparkle:version>
+            <sparkle:shortVersionString>1.3.2</sparkle:shortVersionString>
+            <sparkle:releaseNotesLink>https://takeruf.github.io/token_meter/release-notes/v1.3.2.html</sparkle:releaseNotesLink>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.3.2/TokenMeter-1.3.2.zip" length="6341092" type="application/octet-stream" sparkle:edSignature="Ih/9KAHiY8m7zDhJNXYGZm4K51zF594SaNsvXQlPJncoHRx/3tnSDyI9DRPuBdR//D8+B65A0lK5KAPM/x7ICw=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.3.2/TokenMeter27-26.delta" sparkle:deltaFrom="26" length="415042" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="VKfUPp4CzUaAaxT0pGMKCa1LxZ+6LJRib3KvtRCdlo5G/dUTaRMN7yAJVTae/kiGfRmXFs8dqIIiB2rpkd8oCg=="/>
+                <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.3.2/TokenMeter27-25.delta" sparkle:deltaFrom="25" length="970662" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="pCv/DxjFBX0ihJxGS0IZDBCSCdTGEsbcuNt/xMyvSZ94HUY+7vRiSjHY9oeDplR+4PaPXK5wtfXQhaYJ9HUTAw=="/>
+                <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.3.2/TokenMeter27-24.delta" sparkle:deltaFrom="24" length="1014902" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="A7ZxVSq4G3s1HOHy01/sK2RdBH7RERNiMUjh3IAPSGZJiGf8KTH5HZLpyE6pkDIvmcR2KDp3xnIuJ8ZUDqlsAA=="/>
+                <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.3.2/TokenMeter27-23.delta" sparkle:deltaFrom="23" length="1029446" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="FTnrchGvtG9BV0UC7Z1AY8NDav/AT1yArD4BIx6VmCt1IqKN0uB8xwaBxmMA0Bb8GRg+l0IJhcJkaNboa7T+BA=="/>
+                <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.3.2/TokenMeter27-22.delta" sparkle:deltaFrom="22" length="1512434" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="X5sZ68JUtxEZ1saM7c9Pfp+m8y5IDIxMBkd/DZOb+BjqPPhCE9TmmMTjQOIMpiOp+ol5riymvyuA6frQNnaVDQ=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>1.3.1</title>
             <pubDate>Tue, 01 Dec 2026 16:11:44 +0900</pubDate>
             <link>https://github.com/TakeruF/token_meter/releases/tag/v1.3.1</link>
@@ -71,23 +88,6 @@
                 <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.2.10/TokenMeter23-20.delta" sparkle:deltaFrom="20" length="1049078" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="975840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="4nxYWHEQBhmZ98wxtunaRKidmkd3o0ZONdZ6SOfBDJLQE9MwCdmYy/uZ1BzkkTqzs9u5qd7MJgChUimvTUvrBw=="/>
                 <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.2.10/TokenMeter23-19.delta" sparkle:deltaFrom="19" length="1142854" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="975840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="V3U9WbyRD7qOEl4g+Qlnua8cG0VaUcKehVs/IBa2b1isNKgFFCeTUTbUyxI5vk+CiBI/bNnDxBuxu5UVvOjDDA=="/>
                 <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.2.10/TokenMeter23-18.delta" sparkle:deltaFrom="18" length="1244182" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="975840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="7rFaUI7+/PvaurfXISwC3uzqWjkmfpqb2QVDd3T43s3vK+XmV4o+4Bodunp4Hz8AxKxvmxwat1VatQu8cePLAg=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>1.2.9</title>
-            <pubDate>Sun, 06 Sep 2026 13:05:51 +0900</pubDate>
-            <link>https://github.com/TakeruF/token_meter/releases/tag/v1.2.9</link>
-            <sparkle:version>22</sparkle:version>
-            <sparkle:shortVersionString>1.2.9</sparkle:shortVersionString>
-            <sparkle:releaseNotesLink>https://takeruf.github.io/token_meter/release-notes/v1.2.9.html</sparkle:releaseNotesLink>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.2.9/TokenMeter-1.2.9.zip" length="6403685" type="application/octet-stream" sparkle:edSignature="1yW8qz8vSlvukErX1ofUeN5QXFZft8xZeAykclssvEw/kUgDGwCpOsDpsx6O95ljtjUXbkOtWT/GGIALU4bbAg=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.2.9/TokenMeter22-21.delta" sparkle:deltaFrom="21" length="263926" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="975840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="YSRgMA4+MvXsu0sjG9RRXuTfUYCb+kBpnVwyf407dEtP8jCCT70pXO7sIZIGsrdRdWt4QK+SmhjwqMQCTihEBg=="/>
-                <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.2.9/TokenMeter22-20.delta" sparkle:deltaFrom="20" length="438414" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="975840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="Graeh48oYbK/mxNGeJ6AoErG902EXe4cHLSSv5+xOEXEgvTV9qP6ssps9M89sqomFiG/9/cRT6kgoAV31ynADA=="/>
-                <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.2.9/TokenMeter22-19.delta" sparkle:deltaFrom="19" length="654434" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="975840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="riBkpqjeR902iHQS0tqWpXy8Rr1UmCImNkGe2QDRP+isVJOrL/4J4hfFkMD7StKmN5FfgpTPvz2ACWP1Kk6wDg=="/>
-                <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.2.9/TokenMeter22-18.delta" sparkle:deltaFrom="18" length="1119826" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="975840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="gI4QkKO65AyidE9RPOD/fL6z4SPyJItleamh6ZzKGHfUfM6maZT9uytT2qLWcP7mjq6NJ+l0A2Ibh7hKXqsFBg=="/>
-                <enclosure url="https://github.com/TakeruF/token_meter/releases/download/v1.2.9/TokenMeter22-17.delta" sparkle:deltaFrom="17" length="1153858" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="975840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="NTifXMS4WsoaA7ZosajckeZkBPgK0OaPhhan3PfHtV7qbY2ws7WPVnIL1XiWhfk1arVISywcEWp4tUCZL/7SAQ=="/>
             </sparkle:deltas>
         </item>
     </channel>
