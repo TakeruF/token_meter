@@ -495,6 +495,9 @@ struct HourlyChart: View {
 struct ModelChart: View {
     let models: [ModelUsage]
 
+    @ScaledMetric(relativeTo: .caption) private var labelWidth: CGFloat = 160
+    private let labelSpacing: CGFloat = 8
+
     /// The model whose bar the cursor is currently over, if any.
     @State private var selectedModel: String?
 
@@ -514,20 +517,24 @@ struct ModelChart: View {
             .opacity(selectedModel == nil || selectedModel == m.model ? 1 : 0.4)
         }
         .chartYSelection(value: $selectedModel)
+        .chartYAxis(.hidden)
         .chartOverlay { proxy in
-            // `chartYSelection` covers clicks/drags; add hover for the pointer.
             GeometryReader { geo in
-                Rectangle().fill(.clear).contentShape(Rectangle())
-                    .onContinuousHover { phase in
-                        switch phase {
-                        case .active(let location):
-                            let origin = geo[proxy.plotFrame!].origin
-                            let y = location.y - origin.y
-                            selectedModel = proxy.value(atY: y, as: String.self)
-                        case .ended:
-                            selectedModel = nil
+                if let plot = proxy.plotFrame {
+                    let frame = geo[plot]
+                    modelLabels(proxy, in: frame)
+
+                    // `chartYSelection` covers clicks/drags; add hover for the pointer.
+                    Rectangle().fill(.clear).contentShape(Rectangle())
+                        .onContinuousHover { phase in
+                            switch phase {
+                            case .active(let location):
+                                selectedModel = proxy.value(atY: location.y - frame.minY, as: String.self)
+                            case .ended:
+                                selectedModel = nil
+                            }
                         }
-                    }
+                }
             }
         }
         .chartXAxis { AxisMarks(format: compactCount) }
@@ -537,7 +544,26 @@ struct ModelChart: View {
                 selectionLabel(selectedRow)
             }
         }
+        .padding(.leading, labelWidth + labelSpacing)
         .accessibilityLabel("Tokens by model")
+    }
+
+    // Keep names outside the plot. The category centers follow the actual bar
+    // positions even when the legend or the number of rows changes.
+    private func modelLabels(_ proxy: ChartProxy, in plot: CGRect) -> some View {
+        ForEach(proxy.yDomain(dataType: String.self), id: \.self) { model in
+            if let y = proxy.position(forY: model) {
+                Text(model)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .frame(width: labelWidth, alignment: .trailing)
+                    .position(x: plot.minX - labelSpacing - labelWidth / 2, y: plot.minY + y)
+            }
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 
     /// A floating tooltip showing the hovered model's token usage.
@@ -558,7 +584,7 @@ struct ModelChart: View {
             }
             .font(.caption2)
         }
-        .fixedSize()
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .background(
