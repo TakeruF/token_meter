@@ -324,8 +324,8 @@ Widget は**ログを直接読まない**。本体アプリが App Group に書�
 本体アプリは App Sandbox を無効にしている。`~/.claude`・`~/.codex`・`~/.copilot`・`~/.gemini`・`~/.kimi-code`・`~/.zcode` はサンドボックス
 コンテナの外にあり、読み取りに必要なため。書き込みは自身の Application Support と App Group のみ。
 
-Token MeterはClaude Codeが保存した項目を読み、その**アクセストークン**だけ（有効期限つき。リフレッシュトークンは
-含まない）を自分専用のKeychain項目 `com.tokenmeter.app.claude-access-token` に保持する。Claude Codeの項目を開くのは、
+Token MeterはClaude Codeが保存した項目を読み、その**アクセストークン**（有効期限つき。リフレッシュトークンは
+含まない）とプラン表示用の項目（`subscriptionType`・`rateLimitTier`）だけを自分専用のKeychain項目 `com.tokenmeter.app.claude-access-token` に保持する。Claude Codeの項目を開くのは、
 保持したトークンが無い・期限切れ・Anthropicに拒否されたときだけで、更新のたびには開かない。そのため
 アプリ更新や1回だけの「許可」のたびにmacOSのパスワード入力を求められることはない。Claude使用量チェックを
 オフにすると保持したトークンは削除する。トークンの更新（リフレッシュ）は従来どおり行わない。

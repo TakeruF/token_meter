@@ -29,6 +29,18 @@ final class ClaudeCredentialCacheTests: XCTestCase {
         XCTAssertEqual(source.reads, 0)
     }
 
+    func testPlanFieldsAreKeptWithTheCopy() throws {
+        let store = MemoryStore()
+        let source = CountingSource([ClaudeCredential(
+            accessToken: "a", expiresAt: start.addingTimeInterval(3600),
+            subscriptionType: "max", rateLimitTier: "default_claude_max_20x"
+        )])
+        _ = try CachingClaudeCredentialProvider(source: source, store: store, now: { [start] in start }).credential()
+
+        let relaunched = CachingClaudeCredentialProvider(source: CountingSource([]), store: store, now: { [start] in start })
+        XCTAssertEqual(try relaunched.credential().planType, "max_20x")
+    }
+
     func testExpiredCopyIsReplacedFromSource() throws {
         let clock = Clock(start)
         let source = CountingSource([

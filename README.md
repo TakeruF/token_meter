@@ -347,7 +347,8 @@ outside the sandbox container and must be readable. Writes go only to its own Ap
 the App Group.
 
 Token Meter reads the item Claude Code stored, and keeps a copy of only its **access token** (with its
-expiry, never the refresh token) in a Keychain item of its own, `com.tokenmeter.app.claude-access-token`.
+expiry, never the refresh token) and the two plan fields used for the plan label (`subscriptionType`,
+`rateLimitTier`) in a Keychain item of its own, `com.tokenmeter.app.claude-access-token`.
 Claude Code's item is then opened only when that copy is missing, has expired, or is rejected by
 Anthropic — not on every refresh — so the macOS password dialog no longer returns after each update or
 each one-time **Allow**. The copy is deleted when you turn the Claude usage check off. Token Meter still

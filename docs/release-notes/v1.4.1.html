@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Meter 1.4.1 Release Notes</title>
+  <style>
+    body { color: #252525; font: 15px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; line-height: 1.55; }
+    .notes { max-width: 44rem; margin: 0 auto; padding: 1rem 1.5rem; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.1rem; margin-top: 1.75rem; }
+    h3 { font-size: 1rem; margin-top: 1.25rem; }
+    ul { padding-left: 1.3rem; }
+  </style>
+</head>
+<body>
+<div class="notes">
+<h1>Token Meter 1.4.1</h1>
+<h2>English</h2>
+<p>The Claude card now shows your plan, and the popover no longer shows a scroll bar over the cards.</p>
+<h3>Improvements</h3>
+<ul>
+<li><strong>Claude plan label</strong>: With Claude plan usage on, the Claude card shows your plan — Pro, Max, Ultra, Team, or Enterprise — next to its name, as Codex already does. Max and Ultra use the current plan names (Ultra was formerly Max 20x). The plan is read from the same Claude Code sign-in Token Meter already uses; no extra request is made.</li>
+<li>The label can take until Claude Code next refreshes its sign-in (a few hours) to appear after updating. If you change plans, run <code>/login</code> in Claude Code to update it.</li>
+<li>The menu bar popover no longer draws a scroll bar over the right edge of the cards. You can still scroll with a trackpad or mouse wheel.</li>
+</ul>
+<h3>System Requirements</h3>
+<ul>
+<li>macOS 14.0 or later</li>
+<li>Apple Silicon / Intel Mac (Universal Binary)</li>
+</ul>
+<h3>Installation</h3>
+<p>Choose “Check for Updates…” in the app menu, or unzip <code>TokenMeter-1.4.1.zip</code> and move <code>TokenMeter.app</code> to <code>/Applications</code>.</p>
+<p>The app is Developer ID signed and notarized by Apple. Sparkle verifies update ZIPs with an EdDSA signature.</p>
+<hr>
+<h2>日本語</h2>
+<p>Claudeのカードに契約プランを表示するようにし、ポップオーバーのカードに重なっていたスクロールバーをなくしました。</p>
+<h3>改善</h3>
+<ul>
+<li><strong>Claudeのプラン表示</strong>: Claudeプラン利用状況がオンのとき、Codexと同じようにClaudeカードの名前の横にプラン（Pro・Max・Ultra・Team・Enterprise）を表示します。MaxとUltraは現行のプラン名で表示します（Ultraは旧Max 20x）。プランは、Token Meterがすでに使っているClaude Codeのサインイン情報から読み取り、追加の通信は行いません。</li>
+<li>アップデート直後は、Claude Codeが次にサインインを更新するまで（数時間）表示されないことがあります。プランを変更した場合は、Claude Codeで<code>/login</code>すると反映されます。</li>
+<li>メニューバーのポップオーバーで、カードの右端にスクロールバーが重ならないようにしました。トラックパッドやマウスホイールでのスクロールはこれまでどおりできます。</li>
+</ul>
+<h3>動作環境</h3>
+<ul>
+<li>macOS 14.0以降</li>
+<li>Apple Silicon / Intel Mac（Universal Binary）</li>
+</ul>
+<h3>インストール</h3>
+<p>メニューの「Check for Updates…」から更新するか、<code>TokenMeter-1.4.1.zip</code>を展開し、<code>TokenMeter.app</code>を<code>/Applications</code>へ移動してください。</p>
+<p>アプリはDeveloper ID署名・Apple公証済みです。更新ZIPはSparkleのEdDSA署名で検証されます。</p>
+<hr>
+<h2>中文</h2>
+<p>Claude 卡片现在会显示订阅的套餐，弹出窗口中也不再有覆盖在卡片上的滚动条。</p>
+<h3>改进</h3>
+<ul>
+<li><strong>Claude 套餐标签</strong>：开启 Claude 套餐用量后，Claude 卡片会像 Codex 一样在名称旁显示套餐（Pro、Max、Ultra、Team 或 Enterprise）。Max 和 Ultra 使用当前的套餐名称（Ultra 即原来的 Max 20x）。套餐信息读取自 Token Meter 已在使用的 Claude Code 登录信息，不会发出额外请求。</li>
+<li>更新后，标签可能要等到 Claude Code 下次刷新登录信息（几个小时内）才会出现。更换套餐后，在 Claude Code 中运行 <code>/login</code> 即可更新。</li>
+<li>菜单栏弹出窗口不再在卡片右侧绘制滚动条，仍可使用触控板或鼠标滚轮滚动。</li>
+</ul>
+<h3>运行环境</h3>
+<ul>
+<li>macOS 14.0或更高版本</li>
+<li>Apple Silicon / Intel Mac（通用二进制）</li>
+</ul>
+<h3>安装方法</h3>
+<p>从应用菜单选择“Check for Updates…”，或解压<code>TokenMeter-1.4.1.zip</code>，将<code>TokenMeter.app</code>移至<code>/Applications</code>。</p>
+<p>应用已使用Developer ID签名并通过Apple公证。Sparkle使用EdDSA签名验证更新ZIP包。</p>
+<hr>
+<h2>한국어</h2>
+<p>Claude 카드에 가입한 요금제를 표시하고, 팝오버의 카드 위에 겹치던 스크롤 막대를 없앴습니다.</p>
+<h3>개선</h3>
+<ul>
+<li><strong>Claude 요금제 표시</strong>: Claude 플랜 사용량을 켜면 Codex처럼 Claude 카드 이름 옆에 요금제(Pro, Max, Ultra, Team, Enterprise)를 표시합니다. Max와 Ultra는 현재 요금제 이름으로 표시합니다(Ultra는 이전의 Max 20x). 요금제는 Token Meter가 이미 사용하는 Claude Code 로그인 정보에서 읽으며, 추가 요청은 보내지 않습니다.</li>
+<li>업데이트 직후에는 Claude Code가 다음에 로그인 정보를 갱신할 때까지(몇 시간 이내) 표시되지 않을 수 있습니다. 요금제를 바꿨다면 Claude Code에서 <code>/login</code>을 실행하면 반영됩니다.</li>
+<li>메뉴 막대 팝오버에서 카드 오른쪽 가장자리에 스크롤 막대가 겹치지 않습니다. 트랙패드나 마우스 휠로는 계속 스크롤할 수 있습니다.</li>
+</ul>
+<h3>작동 환경</h3>
+<ul>
+<li>macOS 14.0 이상</li>
+<li>Apple Silicon / Intel Mac (Universal Binary)</li>
+</ul>
+<h3>설치 방법</h3>
+<p>앱 메뉴에서 “Check for Updates…”를 선택하거나 <code>TokenMeter-1.4.1.zip</code>을 풀고 <code>TokenMeter.app</code>을 <code>/Applications</code>로 이동하세요.</p>
+<p>앱은 Developer ID로 서명되었으며 Apple 공증을 받았습니다. Sparkle은 EdDSA 서명으로 업데이트 ZIP을 검증합니다.</p>
+</div>
+</body>
+</html>
