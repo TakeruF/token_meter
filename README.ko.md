@@ -329,8 +329,8 @@ Windows 버전의 테스트는 `Windows/` 아래에 참고용으로 보관하며
 본체 앱은 App Sandbox를 비활성화했습니다. `~/.claude`, `~/.codex`, `~/.copilot`, `~/.gemini`, `~/.kimi-code`, `~/.zcode`는 샌드박스
 컨테이너 밖에 있고 읽기가 필요하기 때문입니다. 쓰기는 자신의 Application Support와 App Group에만 합니다.
 
-Token Meter는 Claude Code가 저장한 항목을 읽고, 그중 **액세스 토큰**만(만료 시각 포함, 리프레시 토큰 제외)
-자체 키체인 항목 `com.tokenmeter.app.claude-access-token`에 보관합니다. Claude Code의 항목은 이 사본이 없거나
+Token Meter는 Claude Code가 저장한 항목을 읽고, 그중 **액세스 토큰**(만료 시각 포함, 리프레시 토큰 제외)과
+요금제 표시에 쓰는 항목(`subscriptionType`, `rateLimitTier`)만 자체 키체인 항목 `com.tokenmeter.app.claude-access-token`에 보관합니다. Claude Code의 항목은 이 사본이 없거나
 만료되었거나 Anthropic이 거부했을 때만 열고, 새로 고칠 때마다 열지 않습니다. 따라서 앱 업데이트나 한 번만
 허용할 때마다 macOS 암호 입력을 다시 요구하지 않습니다. Claude 사용량 확인을 끄면 사본을 삭제합니다.
 Token Meter는 여전히 토큰을 직접 갱신하지 않습니다.

@@ -112,10 +112,43 @@ public struct ClaudeCredential: Sendable, Equatable {
     /// When the access token expires, if the credential records it. `nil` means the
     /// field was absent and expiry cannot be judged locally.
     public let expiresAt: Date?
+    /// `claudeAiOauth.subscriptionType` as Claude Code records it at sign-in
+    /// (`pro`, `max`, `team`, `enterprise`, …). Not a secret; used only for the plan label.
+    public let subscriptionType: String?
+    /// `claudeAiOauth.rateLimitTier`, e.g. `default_claude_max_20x`. The only field
+    /// that tells the $100 Max plan from the $200 Ultra plan (formerly Max 20x):
+    /// `subscriptionType` is `max` for both. Recorded at sign-in, so it can lag a
+    /// plan change until the next /login.
+    public let rateLimitTier: String?
 
-    public init(accessToken: String, expiresAt: Date?) {
+    public init(
+        accessToken: String,
+        expiresAt: Date?,
+        subscriptionType: String? = nil,
+        rateLimitTier: String? = nil
+    ) {
         self.accessToken = accessToken
         self.expiresAt = expiresAt
+        self.subscriptionType = subscriptionType
+        self.rateLimitTier = rateLimitTier
+    }
+
+    /// A normalized plan identifier for `UsageSnapshot.planType`: the subscription
+    /// type, with the Max tiers split by `rateLimitTier` into `max_5x` / `max_20x`.
+    public var planType: String? {
+        let subscription = Self.cleaned(subscriptionType)
+        let tier = Self.cleaned(rateLimitTier)
+        if subscription == nil || subscription == "max", let tier {
+            if tier.contains("20x") { return "max_20x" }
+            if tier.contains("5x") { return "max_5x" }
+        }
+        return subscription
+    }
+
+    private static func cleaned(_ value: String?) -> String? {
+        guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+              !value.isEmpty, value != "null" else { return nil }
+        return value
     }
 
     /// True only when we positively know the token is past its expiry. An unknown
@@ -163,7 +196,12 @@ public enum ClaudeCredentialJSONDecoder {
               !token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw ClaudeCredentialError.accessTokenMissing
         }
-        return ClaudeCredential(accessToken: token, expiresAt: expiryDate(from: oauth["expiresAt"]))
+        return ClaudeCredential(
+            accessToken: token,
+            expiresAt: expiryDate(from: oauth["expiresAt"]),
+            subscriptionType: oauth["subscriptionType"] as? String,
+            rateLimitTier: oauth["rateLimitTier"] as? String
+        )
     }
 
     /// Claude Code stores `expiresAt` as epoch milliseconds. Accept a couple of
@@ -364,12 +402,21 @@ public struct ClaudeUsageFetchResult: Sendable, Equatable {
     public let fetchedAt: Date?
     public let isCached: Bool
     public let error: ClaudeUsageError?
+    /// `ClaudeCredential.planType` of the credential behind the last successful fetch.
+    public let planType: String?
 
-    public init(usage: ClaudeUsageResponse?, fetchedAt: Date?, isCached: Bool, error: ClaudeUsageError?) {
+    public init(
+        usage: ClaudeUsageResponse?,
+        fetchedAt: Date?,
+        isCached: Bool,
+        error: ClaudeUsageError?,
+        planType: String? = nil
+    ) {
         self.usage = usage
         self.fetchedAt = fetchedAt
         self.isCached = isCached
         self.error = error
+        self.planType = planType
     }
 }
 
@@ -391,7 +438,8 @@ public actor ClaudeUsageService: ClaudeUsageServicing {
 
     private var cachedUsage: ClaudeUsageResponse?
     private var cachedAt: Date?
-    private var inFlight: Task<ClaudeUsageResponse, Error>?
+    private var cachedPlanType: String?
+    private var inFlight: Task<(usage: ClaudeUsageResponse, planType: String?), Error>?
 
     public init(
         credentials: any ClaudeCredentialProviding = CachingClaudeCredentialProvider.shared,
@@ -409,7 +457,9 @@ public actor ClaudeUsageService: ClaudeUsageServicing {
         let current = now()
         if !forceRefresh, let cachedUsage, let cachedAt,
            current.timeIntervalSince(cachedAt) < refreshInterval {
-            return ClaudeUsageFetchResult(usage: cachedUsage, fetchedAt: cachedAt, isCached: true, error: nil)
+            return ClaudeUsageFetchResult(
+                usage: cachedUsage, fetchedAt: cachedAt, isCached: true, error: nil, planType: cachedPlanType
+            )
         }
 
         if let inFlight {
@@ -419,7 +469,7 @@ public actor ClaudeUsageService: ClaudeUsageServicing {
         let credentials = self.credentials
         let client = self.client
         let clock = self.now
-        let task = Task<ClaudeUsageResponse, Error> {
+        let task = Task<(usage: ClaudeUsageResponse, planType: String?), Error> {
             let credential = try credentials.credential()
             // A token we already know is expired will only ever come back 401 — and
             // hammering it invites a 429 that hides the real cause. Fail fast with a
@@ -428,7 +478,7 @@ public actor ClaudeUsageService: ClaudeUsageServicing {
                 throw ClaudeUsageError.sessionExpired
             }
             do {
-                return try await client.fetchUsage(accessToken: credential.accessToken)
+                return (try await client.fetchUsage(accessToken: credential.accessToken), credential.planType)
             } catch ClaudeUsageError.unauthorized {
                 // A kept copy may have been revoked (a new /login, for instance).
                 // Read Claude Code's item once more, and retry only with a new token —
@@ -443,7 +493,7 @@ public actor ClaudeUsageService: ClaudeUsageServicing {
                 guard fresh.accessToken != credential.accessToken, !fresh.isExpired(now: clock()) else {
                     throw ClaudeUsageError.unauthorized
                 }
-                return try await client.fetchUsage(accessToken: fresh.accessToken)
+                return (try await client.fetchUsage(accessToken: fresh.accessToken), fresh.planType)
             }
         }
         inFlight = task
@@ -462,20 +512,26 @@ public actor ClaudeUsageService: ClaudeUsageServicing {
         credentials.invalidateCachedCredential()
     }
 
-    private func result(of task: Task<ClaudeUsageResponse, Error>) async -> ClaudeUsageFetchResult {
+    private func result(
+        of task: Task<(usage: ClaudeUsageResponse, planType: String?), Error>
+    ) async -> ClaudeUsageFetchResult {
         do {
-            let usage = try await task.value
+            let (usage, planType) = try await task.value
             let fetchedAt = now()
             cachedUsage = usage
             cachedAt = fetchedAt
-            return ClaudeUsageFetchResult(usage: usage, fetchedAt: fetchedAt, isCached: false, error: nil)
+            cachedPlanType = planType
+            return ClaudeUsageFetchResult(
+                usage: usage, fetchedAt: fetchedAt, isCached: false, error: nil, planType: planType
+            )
         } catch {
             let mapped = Self.map(error)
             return ClaudeUsageFetchResult(
                 usage: cachedUsage,
                 fetchedAt: cachedAt,
                 isCached: cachedUsage != nil,
-                error: mapped
+                error: mapped,
+                planType: cachedUsage != nil ? cachedPlanType : nil
             )
         }
     }

@@ -23,8 +23,19 @@ Windows版に関する記述は開発凍結時点の参考資料です。現在�
   本アプリが読むセッションログから契約プランを判定する処理はない。トークン数からプラン名や残額を推定しない。
 - Antigravity CLIも同様に、会話DBから契約プランや残量は判定しない（2.3参照）。
 
-この確認でOAuthの仕様保証や全アカウントでの取得を検証したわけではない。Claudeのプランバッジも、
-現在の使用量レスポンスから契約名を取得していないため表示しない。
+この確認でOAuthの仕様保証や全アカウントでの取得を検証したわけではない。
+
+### Claudeのプランバッジ（2026-12-22、1.4.1）
+
+- 使用量レスポンスには契約名がないため、Claude CodeのKeychain項目`claudeAiOauth`にある
+  `subscriptionType`（`pro` / `max` / `team` / `enterprise`など）と`rateLimitTier`（例: `default_claude_max_20x`）から判定する。
+  どちらも公式ドキュメントのない値で、形式はClaude Code関連の公開issueの報告に基づく。
+- [公式料金ページ](https://claude.com/pricing)の現行名は Free / Pro / Max（$100、Proの5倍）/ Ultra（$200、旧Max 20x）/ Team / Enterprise。
+  Max と Ultra はどちらも`subscriptionType`が`max`で、`rateLimitTier`の`5x` / `20x`でだけ区別できる。
+  `max`で段階が不明なときはMaxと表示する。未知の値は原文のまま表示する。
+- `rateLimitTier`はサインイン時の値で、プラン変更後も`/login`するまで古いまま残ることがある。
+- 表示はClaudeプラン利用状況が有効なときだけ。Antigravity・Kimi Code・Copilot CLIはローカルに契約名がないため表示しない。
+  ZCodeの`~/.zcode/v2/coding-plan-cache.json`はプランごとの契約有無だけで段階を含まず、契約中の形式も未確認のため扱わない。
 
 ## Windows版のパス差分
 

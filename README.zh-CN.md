@@ -317,7 +317,7 @@ Windows 版测试仅作为参考保留在 `Windows/` 下，不再通过 CI 运�
 主应用禁用了 App Sandbox。因为 `~/.claude`、`~/.codex`、`~/.copilot`、`~/.gemini`、`~/.kimi-code`、`~/.zcode` 位于沙盒容器之外，
 而读取它们是必需的。写入仅限于自身的 Application Support 和 App Group。
 
-Token Meter 读取 Claude Code 保存的项目，并只把其中的**访问令牌**（含有效期，不含刷新令牌）保存在
+Token Meter 读取 Claude Code 保存的项目，并只把其中的**访问令牌**（含有效期，不含刷新令牌）和用于显示套餐的字段（`subscriptionType`、`rateLimitTier`）保存在
 自己专用的钥匙串项目 `com.tokenmeter.app.claude-access-token` 中。只有在该副本不存在、已过期或被 Anthropic
 拒绝时才会打开 Claude Code 的项目，而不是每次刷新都打开，因此不会在每次应用更新或每次单次“允许”后
 再次要求输入密码。关闭 Claude 用量检查时会删除该副本。Token Meter 仍然不会自行刷新令牌。

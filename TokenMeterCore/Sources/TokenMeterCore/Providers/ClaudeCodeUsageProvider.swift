@@ -204,7 +204,7 @@ public actor ClaudeCodeUsageProvider: UsageProvider {
             quotaIntegrationEnabled: oauthUsageEnabled,
             shortWindowUsage: shortUsage,  // tokens only, boundary inferred
             weeklyWindowUsage: weeklyUsage,// tokens only, rolling 7 days
-            planType: nil,
+            planType: quota.planType,
             source: hasReadableLogs ? .localLog : .officialAPI
         )
     }

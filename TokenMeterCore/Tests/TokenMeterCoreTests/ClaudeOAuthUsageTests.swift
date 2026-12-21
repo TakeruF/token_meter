@@ -31,6 +31,29 @@ final class ClaudeCredentialJSONTests: XCTestCase {
         XCTAssertEqual(credential.expiresAt, Date(timeIntervalSince1970: 1_700_000_000))
     }
 
+    func testDecodesPlanFields() throws {
+        let data = Data(#"{"claudeAiOauth":{"accessToken":"t","subscriptionType":"max","rateLimitTier":"default_claude_max_20x"}}"#.utf8)
+        let credential = try ClaudeCredentialJSONDecoder.credential(from: data)
+        XCTAssertEqual(credential.subscriptionType, "max")
+        XCTAssertEqual(credential.rateLimitTier, "default_claude_max_20x")
+        XCTAssertEqual(credential.planType, "max_20x")
+    }
+
+    func testPlanTypeNormalization() {
+        func plan(_ subscription: String?, _ tier: String?) -> String? {
+            ClaudeCredential(accessToken: "t", expiresAt: nil, subscriptionType: subscription, rateLimitTier: tier).planType
+        }
+        XCTAssertEqual(plan("pro", "default_claude_ai"), "pro")
+        XCTAssertEqual(plan("max", "default_claude_max_5x"), "max_5x")
+        XCTAssertEqual(plan("Max", "default_claude_max_20x"), "max_20x")
+        XCTAssertEqual(plan("max", nil), "max")
+        XCTAssertEqual(plan(nil, "default_claude_max_20x"), "max_20x")
+        XCTAssertEqual(plan("team", "default_claude_max_5x"), "team", "Tier only splits personal Max plans")
+        XCTAssertEqual(plan("enterprise", nil), "enterprise")
+        XCTAssertNil(plan(nil, nil))
+        XCTAssertNil(plan("  ", "null"))
+    }
+
     func testMissingExpiresAtLeavesExpiryUnknown() throws {
         let data = Data(#"{"claudeAiOauth":{"accessToken":"t"}}"#.utf8)
         let credential = try ClaudeCredentialJSONDecoder.credential(from: data)
@@ -166,6 +189,25 @@ final class ClaudeUsageServiceTests: XCTestCase {
         XCTAssertEqual(fallback.usage, usage)
         XCTAssertTrue(fallback.isCached)
         XCTAssertEqual(fallback.error, .networkUnavailable)
+    }
+
+    func testPlanTypeComesFromTheCredentialAndSurvivesAFailure() async {
+        let usage = ClaudeUsageResponse(fiveHour: .init(utilization: 20, resetsAt: nil))
+        let client = MockClaudeClient(results: [.success(usage), .failure(.networkUnavailable)])
+        let service = ClaudeUsageService(
+            credentials: StubCredentials(result: .success("token"), subscriptionType: "max", rateLimitTier: "default_claude_max_5x"),
+            client: client,
+            refreshInterval: 300,
+            now: { Date(timeIntervalSince1970: 1000) }
+        )
+
+        let first = await service.usage(forceRefresh: true)
+        let cached = await service.usage(forceRefresh: false)
+        let fallback = await service.usage(forceRefresh: true)
+
+        XCTAssertEqual(first.planType, "max_5x")
+        XCTAssertEqual(cached.planType, "max_5x")
+        XCTAssertEqual(fallback.planType, "max_5x")
     }
 
     func testFreshCacheAvoidsAnotherRequest() async {
@@ -309,9 +351,16 @@ final class ClaudeOAuthProviderIntegrationTests: XCTestCase {
 private struct StubCredentials: ClaudeCredentialProviding {
     let result: Result<String, ClaudeCredentialError>
     var expiresAt: Date?
+    var subscriptionType: String?
+    var rateLimitTier: String?
     func accessToken() throws -> String { try result.get() }
     func credential() throws -> ClaudeCredential {
-        ClaudeCredential(accessToken: try result.get(), expiresAt: expiresAt)
+        ClaudeCredential(
+            accessToken: try result.get(),
+            expiresAt: expiresAt,
+            subscriptionType: subscriptionType,
+            rateLimitTier: rateLimitTier
+        )
     }
 }
 

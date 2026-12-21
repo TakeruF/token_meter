@@ -138,7 +138,9 @@ public struct UsageSnapshot: Codable, Identifiable, Sendable, Equatable {
     public let shortWindowUsage: TokenWindowUsage?
     public let weeklyWindowUsage: TokenWindowUsage?
 
-    /// Codex only: `rate_limits.plan_type`.
+    /// Codex: `rate_limits.plan_type` from the session logs.
+    /// Claude: `ClaudeCredential.planType` (sign-in plan fields), present only
+    /// while the Claude plan usage check is on.
     public let planType: String?
 
     /// Public plan names differ from the identifiers recorded in Codex logs.
@@ -158,6 +160,19 @@ public struct UsageSnapshot: Codable, Identifiable, Sendable, Equatable {
             case "enterprise", "ent26", "enterprise_cbp_automation", "enterprise_cbp_usage_based":
                 return "Enterprise"
             case "edu": return "Edu"
+            default: break
+            }
+        }
+        if provider == .claudeCode {
+            // Names as on claude.com/pricing (checked 2026-12-22): the $100 tier is
+            // "Max" and the $200 tier, formerly "Max 20x", is "Ultra".
+            switch planType.lowercased() {
+            case "free": return "Free"
+            case "pro": return "Pro"
+            case "max", "max_5x": return "Max"
+            case "max_20x", "ultra": return "Ultra"
+            case "team": return "Team"
+            case "enterprise": return "Enterprise"
             default: break
             }
         }

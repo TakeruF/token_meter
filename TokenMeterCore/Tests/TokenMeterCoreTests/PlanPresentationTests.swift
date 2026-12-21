@@ -33,6 +33,19 @@ final class PlanPresentationTests: XCTestCase {
         XCTAssertEqual(weeklyOnly.displayQuotaWindow(preferWeekly: false), weekly)
     }
 
+    func testClaudePlanLabelsMatchCurrentPlanNames() {
+        let expected = [
+            "free": "Free", "pro": "Pro", "max": "Max", "max_5x": "Max",
+            "max_20x": "Ultra", "team": "Team", "enterprise": "Enterprise",
+        ]
+        for (raw, label) in expected {
+            XCTAssertEqual(snapshot(plan: raw, provider: .claudeCode).planDisplayName, label, raw)
+        }
+        XCTAssertEqual(snapshot(plan: "something_new", provider: .claudeCode).planDisplayName, "something_new")
+        let none = UsageSnapshot(provider: .claudeCode, timestamp: Date(), planType: nil, source: .localLog)
+        XCTAssertNil(none.planDisplayName)
+    }
+
     private func snapshot(plan: String, provider: UsageProviderID = .codex) -> UsageSnapshot {
         UsageSnapshot(provider: provider, timestamp: Date(), shortWindow: short, weeklyWindow: weekly, planType: plan, source: .localLog)
     }

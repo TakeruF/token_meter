@@ -46,6 +46,9 @@ struct MenuBarContentView: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardsHeight = $0 }
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                // `.hidden` still shows the scroller when a mouse is connected or
+                // "Show scroll bars: Always" is set, and it overlaps the card text.
+                .scrollIndicators(.never)
                 .frame(height: min(cardsHeight, maxCardsHeight))
             }
 

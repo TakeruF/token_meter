@@ -11,8 +11,8 @@ import Security
 /// refreshed it by then), or when Anthropic rejects the copy.
 ///
 /// The copy lives in a Keychain item that Token Meter itself creates, so reading
-/// it never prompts. Only the access token and its expiry are kept — never the
-/// refresh token — and Token Meter still never refreshes anything itself (rotating
+/// it never prompts. Only the access token, its expiry and the plan fields
+/// (`subscriptionType`, `rateLimitTier`) are kept — never the refresh token — and Token Meter still never refreshes anything itself (rotating
 /// the shared refresh token would sign Claude Code out).
 public final class CachingClaudeCredentialProvider: ClaudeCredentialProviding, @unchecked Sendable {
     public static let shared = CachingClaudeCredentialProvider()
@@ -104,6 +104,9 @@ public struct KeychainClaudeTokenCacheStore: ClaudeTokenCacheStoring {
     private struct Payload: Codable {
         let accessToken: String
         let expiresAt: Date?
+        // Optional so items written by older builds still decode.
+        let subscriptionType: String?
+        let rateLimitTier: String?
     }
 
     private let service: String
@@ -130,12 +133,22 @@ public struct KeychainClaudeTokenCacheStore: ClaudeTokenCacheStoring {
               let data = item as? Data,
               let payload = try? JSONDecoder().decode(Payload.self, from: data),
               !payload.accessToken.isEmpty else { return nil }
-        return ClaudeCredential(accessToken: payload.accessToken, expiresAt: payload.expiresAt)
+        return ClaudeCredential(
+            accessToken: payload.accessToken,
+            expiresAt: payload.expiresAt,
+            subscriptionType: payload.subscriptionType,
+            rateLimitTier: payload.rateLimitTier
+        )
     }
 
     public func save(_ credential: ClaudeCredential) {
         guard let data = try? JSONEncoder().encode(
-            Payload(accessToken: credential.accessToken, expiresAt: credential.expiresAt)
+            Payload(
+                accessToken: credential.accessToken,
+                expiresAt: credential.expiresAt,
+                subscriptionType: credential.subscriptionType,
+                rateLimitTier: credential.rateLimitTier
+            )
         ) else { return }
 
         let update = SecItemUpdate(baseQuery as CFDictionary, [kSecValueData: data] as CFDictionary)
