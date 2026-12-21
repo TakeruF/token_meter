@@ -25,6 +25,7 @@
    - その下に `## English` / `## 日本語` / `## 中文` / `## 한국어` の 4 セクションを、この順で並べる。各セクション内の小見出しは `### ` を使う（`docs/releases.html` が描画時に 1 段繰り上げる）。
    - 各言語に変更内容、動作環境、インストール手順を記載する。`docs/releases.html` は該当言語セクションが空のときだけ English にフォールバックするため、原則すべての言語を翻訳する。
    - `docs/release-notes/v<version>.html` も追加する。これは Sparkle 更新ダイアログ専用の自己完結した静的 HTML で、同じ 4 言語の本文を含める。JavaScript、外部スクリプト、`fetch` に依存させない（Sparkle は HTML を属性付きテキストへ変換するため、JavaScript を実行しない）。
+     ダークモードでも読めるよう、直前の版の `<style>`（`color-scheme: light dark` と `prefers-color-scheme: dark` の文字色）をそのまま使う。`body` の文字色だけを固定すると、Sparkle がダークモードで差し込む白い文字色が上書きされて黒文字になる。
 3. 公開サイト（About ページ）とリリース一覧を更新する。
    - `docs/releases/v<version>.md` を `TakeruF/me` の `src/content/token-meter/releases/` に同期する。takeruf.com の一覧はファイル名を数値順に列挙するため、手動の versions 配列は不要。
    - `TakeruF/me/scripts/verify-export.mjs` のリリース件数を更新し、全4言語の静的出力を検証する。
