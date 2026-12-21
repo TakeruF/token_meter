@@ -2,7 +2,7 @@
 
 [English](README.md) · [日本語](README.ja.md) · **简体中文** · [한국어](README.ko.md)
 
-用于查看 Claude Code、Codex、Copilot CLI 用量的 macOS 原生应用。
+用于查看 Claude Code、Codex、Copilot CLI、Antigravity CLI、Kimi Code CLI、ZCode 用量的 macOS 原生应用。
 
 > [!IMPORTANT]
 > **Windows 版开发已冻结。** Windows 源码仅作为参考保留在本仓库中；不会再发布、更新、维护或提供支持，也不会提交 Microsoft Store 或进行直接分发。请勿将 Windows 代码或历史文档视为受支持的产品。Token Meter 当前仅支持 macOS。
@@ -34,18 +34,22 @@ macOS 版使用 Swift / SwiftUI / WidgetKit，既不使用 WebView 也不使用 
 
 针对真实日志的调查结果（详见 [docs/data-sources.md](docs/data-sources.md)）：
 
-| | Claude Code | Codex | Copilot CLI |
-|---|---|---|---|
-| Token 用量（输入 / 缓存 / 输出） | ✅ | ✅ | ✅ 会话结束时 |
-| 推理 Token | ❌ 未单独区分 | ✅ | ❌ 不上报 |
-| 使用的模型 | ✅ | ✅ | ✅ |
-| 历史与每日汇总 | ✅ | ✅ | ✅ |
-| **5 小时限额内的 Token 数** | ⚠️ 实测（限额区间为推算） | ✅ 仅当 Codex 上报 5 小时限额时 | ❌ 没有限额的概念 |
-| **每周限额内的 Token 数** | ⚠️ 实测（最近 7 天滚动） | ✅ 真实的每周限额 | ❌ |
-| **使用率（%）** | ✅ 启用 OAuth 集成时 | ✅ | ❌ 本地没有 |
-| **剩余可用量** | ✅ 启用 OAuth 集成时 | ✅ | ❌ |
-| **限额重置时间** | ✅ 启用 OAuth 集成时（本地值为推算） | ✅ 上报值 | ❌ |
-| 上下文窗口大小 | ❌ 无法取得 | ✅ | ❌ |
+| | Claude Code | Codex | Copilot CLI | Antigravity CLI |
+|---|---|---|---|---|
+| Token 用量（输入 / 缓存 / 输出） | ✅ | ✅ | ✅ 会话结束时 | ✅ 每次模型调用 |
+| 推理 Token | ❌ 未单独区分 | ✅ | ❌ 不上报 | ✅ (thinking) |
+| 使用的模型 | ✅ | ✅ | ✅ | ✅ |
+| 历史与每日汇总 | ✅ | ✅ | ✅ | ✅ |
+| **5 小时限额内的 Token 数** | ⚠️ 实测（限额区间为推算） | ✅ 仅当 Codex 上报 5 小时限额时 | ❌ 没有限额的概念 | ✅ 启用限额查询时（Gemini 模型） |
+| **每周限额内的 Token 数** | ⚠️ 实测（最近 7 天滚动） | ✅ 真实的每周限额 | ❌ | ✅ 启用限额查询时（否则为最近 7 天） |
+| **使用率（%）** | ✅ 启用 OAuth 集成时 | ✅ | ❌ 本地没有 | ✅ 启用限额查询时 |
+| **剩余可用量** | ✅ 启用 OAuth 集成时 | ✅ | ❌ | ✅ 启用限额查询时 |
+| **限额重置时间** | ✅ 启用 OAuth 集成时（本地值为推算） | ✅ 上报值 | ❌ | ✅ 启用限额查询时 |
+| 上下文窗口大小 | ❌ 无法取得 | ✅ | ❌ | ❌ |
+
+Kimi Code CLI 和 ZCode 会记录每次模型调用的实测 Token 数（输入 / 缓存 / 输出，ZCode 还包括推理）
+和所用模型，可显示历史与每日汇总。两者都不在本地公开限额，因此与 Copilot CLI 一样，
+不显示限额窗口、使用率、剩余量和重置时间。
 
 **Claude Code 不会把使用率、剩余量、重置时间写入本地日志。**
 `claude` CLI 中不存在 `usage` 子命令（已核对 `--help` 中的全部命令），
@@ -73,6 +77,8 @@ Anthropic **没有公开各方案的 Token 上限**。
 | Claude Code · 最近 7 天 | 7 天滚动合计 | 无（每周起点未知） |
 | Codex · 5 小时 / 每周限额 | 该限额内消耗的 Token 数 | ✅ Codex 的上报值 |
 | Copilot CLI · 今日 / 历史 | 会话结束时确定的各模型 Token 数 | 无（未公开限额） |
+| Antigravity CLI · Gemini 5 小时 / 每周限额 | 该限额内 Gemini 模型的 Token 数 | ✅ `agy usage` 上报值（启用限额查询时） |
+| Kimi Code CLI / ZCode · 今天 / 历史 | 每次请求的 Token 数 | 无（未公开限额） |
 
 Anthropic 说明「5 小时会话限额从第一条消息开始，持续 5 小时」。
 这里 Claude Code 的 5 小时重置时间，是**把该规则套用到本地日志上复现出来的结果**，
@@ -86,6 +92,10 @@ Codex 会把 `rate_limits`（`used_percent` / `resets_at` / `window_minutes`）�
 Copilot CLI 不会把限额写到本地，因此使用率、剩余量、重置时间都不显示。
 Token 数来自 `session.shutdown` 事件中各模型的累计值，
 所以**在结束一次会话后才会反映**（运行中的会话尚未计入）。
+
+Antigravity CLI（`agy`）会把每次模型调用的实测用量记录在本地对话数据库中，因此对话运行中也会反映 Token 数。
+其限额保存在 Google 服务器上，不写入本地。启用 **设置 > Antigravity 限额** 后，应用会运行 `agy usage --json`（最多约每 5 分钟一次），
+按 Google 上报的值显示 Gemini 与 Claude 和 GPT 的 5 小时 / 每周限额。与 Claude 套餐用量相同，需要主动开启。
 
 以上各项都可以在 **设置 > Time windows** 中单独关闭。
 
@@ -173,7 +183,7 @@ swift test --package-path TokenMeterCore
 
 覆盖范围：
 
-- Claude Code / Codex / Copilot CLI 解析器（使用由真实日志生成的匿名化 fixture）
+- Claude Code / Codex / Copilot CLI / Antigravity CLI / Kimi Code CLI / ZCode 解析器（使用由真实日志生成的匿名化 fixture）
 - **时间限额**（5 小时区块的划分、不显示已过期的限额、计算上报限额的起始时间、
   不为滚动限额附加重置时间、推算/上报的区分在跨越小组件 JSON 后不丢失）
 - **去重**（Claude Code 中相同消息的重复、Codex 中等值事件）
@@ -201,9 +211,9 @@ Windows 版测试仅作为参考保留在 `Windows/` 下，不再通过 CI 运�
 ### 服务商显示设置（1.3.0）
 
 - **设置 > 显示位置**可为每个已启用的服务商分别选择是否显示在菜单栏和弹出窗口中。
-  在此隐藏后仍会继续收集用量，不影响仪表板和小组件的数据。小组件支持 Claude Code 和 Codex。
+  在此隐藏后仍会继续收集用量，不影响仪表板和小组件的数据。小、中尺寸小组件显示前两个已启用的服务商，大尺寸显示全部。
 - 菜单栏的重置倒计时仅针对菜单栏中显示的服务商。
-- 首次安装默认使用紧凑显示并隐藏 Meter 图标，Copilot CLI 和 Claude OAuth 用量查询默认关闭。
+- 首次安装默认使用紧凑显示并隐藏 Meter 图标，Copilot CLI、Antigravity CLI、Kimi Code CLI、ZCode 以及 Claude 限额查询默认关闭。Antigravity 限额查询默认开启（仅在启用 Antigravity 后运行），可在初始设置或设置中关闭。
   已保存的设置保持不变。
 - Codex Pro 100 / 200 / 500 在菜单栏和服务卡片中显示账户每周额度。套餐名称与额度窗口来自
   Codex 日志，不会用模型专属的短时额度替代账户每周额度。
@@ -234,6 +244,32 @@ Windows 版测试仅作为参考保留在 `Windows/` 下，不再通过 CI 运�
 - 即使 `copilot` CLI 不在 PATH 中也能工作（只读取会话日志）
 - Token 数写在 `session.shutdown` 中，因此**结束一次会话**后才会显示
 - Copilot 未在本地公开限额，因此不显示使用率、剩余量和重置时间
+
+### 与 Antigravity CLI 连接
+
+- 读取位置：`~/.gemini/antigravity-cli/conversations/<对话 ID>.db`（SQLite，以只读方式打开）
+- 从 [antigravity.google](https://antigravity.google) 安装，并运行一次 `agy`
+- 即使 `agy` 不在 PATH 中也能工作（只读取对话数据库）
+- Token 数按每次模型调用反映，包括运行中的对话
+- 不会打开 `~/.gemini` 下的其他任何文件（包括 `oauth_creds.json`）
+- 限额查询（**设置 > Antigravity 限额**，默认开启，可关闭）：运行 `agy usage --json` 并缓存 5 分钟。
+  由 agy 使用其自身登录向 Google 查询，Token Meter 不读取该登录信息。agy 以最小 `PATH` 启动，因此不会启动你配置的 MCP 服务器
+- 菜单栏、小组件和通知以 Gemini 限额为准；Claude 和 GPT 限额并列显示，可通过 **显示 Claude 和 GPT 限额** 隐藏
+
+### 与 Kimi Code CLI 连接
+
+- 读取：`~/.kimi-code/sessions/<workspace>/<session>/agents/<agent>/wire.jsonl`（`usage.record` 行）
+- 从 [kimi.com/code](https://www.kimi.com/code) 安装，并运行一次 `kimi`
+- 即使 `kimi` 不在 PATH 中也能工作（只读取会话日志）
+- Token 数按每次模型调用反映（包括子代理和上下文压缩）
+- 不打开 `~/.kimi-code` 下的其他文件（包括 `credentials`、`oauth`、`server.token`）
+
+### 与 ZCode 连接
+
+- 读取：`~/.zcode/cli/db/db.sqlite`（`model_usage` 表，以只读方式打开 SQLite）
+- 从 [zcode.z.ai](https://zcode.z.ai) 安装，并运行一次任务
+- Token 数在每次模型请求完成时反映（运行中的请求不计入）
+- 不打开 `~/.zcode` 下的其他文件
 
 ### 添加小组件
 
@@ -271,16 +307,20 @@ Windows 版测试仅作为参考保留在 `Windows/` 下，不再通过 CI 运�
 - **不读取、不复制 CLI 的凭据文件。** `~/.codex/auth.json` 仅确认存在，不打开内容
 - **不保存提示词正文与响应正文。** 解析对象仅限 `usage` / `token_count` 之类的字段
 - 保存的只有 **Token 数、时间、模型名、使用率、重置时间**
-- 除 Claude OAuth 用量查询和向 GitHub 检查应用更新外，不进行任何外部发送。不使用分析与崩溃报告
-- 文件访问仅限 `~/.claude/projects`、`~/.codex/sessions`、`~/.copilot/session-state`，
+- 除 Claude OAuth 用量查询、向 GitHub 检查应用更新，以及启用时的 `agy usage`（由 agy 自身发送给 Google）外，不进行任何外部发送。不使用分析与崩溃报告
+- 文件访问仅限 `~/.claude/projects`、`~/.codex/sessions`、`~/.copilot/session-state`、
+  `~/.gemini/antigravity-cli/conversations`、`~/.kimi-code/sessions`、`~/.zcode/cli/db/db.sqlite`，
   以及启用可选集成时的钥匙串项目
 - 不在日志中输出机密信息
 - 小组件在沙盒内运行，只能读取 App Group 的 JSON
 
-主应用禁用了 App Sandbox。因为 `~/.claude`、`~/.codex`、`~/.copilot` 位于沙盒容器之外，
+主应用禁用了 App Sandbox。因为 `~/.claude`、`~/.codex`、`~/.copilot`、`~/.gemini`、`~/.kimi-code`、`~/.zcode` 位于沙盒容器之外，
 而读取它们是必需的。写入仅限于自身的 Application Support 和 App Group。
 
-Token Meter 自身不会向钥匙串写入凭据，只在用量查询期间读取 Claude Code 保存的项目。
+Token Meter 读取 Claude Code 保存的项目，并只把其中的**访问令牌**（含有效期，不含刷新令牌）保存在
+自己专用的钥匙串项目 `com.tokenmeter.app.claude-access-token` 中。只有在该副本不存在、已过期或被 Anthropic
+拒绝时才会打开 Claude Code 的项目，而不是每次刷新都打开，因此不会在每次应用更新或每次单次“允许”后
+再次要求输入密码。关闭 Claude 用量检查时会删除该副本。Token Meter 仍然不会自行刷新令牌。
 
 ### 钥匙串 / 沙盒 / 分发方面的限制
 
@@ -365,8 +405,8 @@ Claude OAuth 的成功值在内存中缓存 5 分钟，失败时也会保留上�
 ```
 TokenMeterCore/          Swift Package（不依赖 UI，测试对象）
   Models/                UsageSnapshot, UsageWindow, UsageEvent, TokenWindowUsage、可用性与错误
-  Parsing/               ClaudeCodeLogParser, CodexLogParser, CopilotLogParser、增量 JSONL 读取器
-  Providers/             UsageProvider 协议与 3 个实现 + Claude OAuth 用量查询
+  Parsing/               ClaudeCodeLogParser, CodexLogParser, CopilotLogParser, AntigravityConversationParser, KimiCodeLogParser, ZCodeUsageParser、增量 JSONL 读取器
+  Providers/             UsageProvider 协议与 6 个实现 + Claude OAuth 用量查询
   Persistence/           UsageStore(SQLite), SharedSnapshotStore(App Group)
   Aggregation/           每日汇总・按模型汇总
   Monitoring/            FSEvents 目录监视
@@ -392,7 +432,11 @@ Windows 版不依赖 macOS 版的源代码，只共享匿名化 fixture。
 - Codex 的 5 小时限额，仅在 Codex 将其包含进 `rate_limits` 的会话中显示
 - Copilot CLI 只在会话结束时确定 Token 数，因此运行中的会话不会反映。
   由于未在本地公开限额，使用率、剩余量、重置时间也无法显示
-- 小组件只显示 Claude Code 和 Codex，Copilot CLI 仅在主应用一侧（菜单栏・仪表盘）显示
+- Antigravity CLI 的限额需要可选的 `agy usage` 查询，每次需要数秒。
+  Token 数仅包含本机的 `agy`（不含 Antigravity IDE），而限额是整个账户的值
+- 小、中尺寸小组件只能容纳两个服务商（前两个已启用的），大尺寸显示所有已启用的服务商
+- Kimi Code CLI 和 ZCode 不在本地公开限额，因此只显示 Token 数。ZCode 的 Token 数
+  仅包含其 CLI 数据库（`~/.zcode/cli`）
 - 首次启动会读取全部日志，需要数秒（实测：约 4 秒 / 日志约 680MB）。第二次之后只读增量
 - 菜单栏空间不足时 macOS 会隐藏该项目（参见上面的疑难排查）
 - 已确认经 Developer ID 签名并公证的应用能创建 App Group 容器并写入快照。

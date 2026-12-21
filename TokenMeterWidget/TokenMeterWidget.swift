@@ -273,15 +273,31 @@ struct WidgetProviderIcon: View {
     var size: CGFloat = 12
 
     var body: some View {
-        Image(providerID == .claudeCode ? "ClaudeLogo" : "CodexLogo")
-            .renderingMode(providerID == .claudeCode ? .template : .original)
-            .resizable()
-            .scaledToFit()
+        image
             .frame(width: size, height: size)
             .foregroundStyle(.primary)
             // The brand mark reads as an accent element in tinted mode.
             .widgetAccentable()
             .accessibilityHidden(true)
+    }
+
+    /// Copilot, Antigravity, Kimi Code and ZCode ship no bundled brand asset; they use the same
+    /// SF Symbols as the app instead of borrowing another provider's logo.
+    @ViewBuilder private var image: some View {
+        switch providerID {
+        case .claudeCode:
+            Image("ClaudeLogo").renderingMode(.template).resizable().scaledToFit()
+        case .codex:
+            Image("CodexLogo").renderingMode(.original).resizable().scaledToFit()
+        case .copilotCli:
+            Image(systemName: "chevron.left.forwardslash.chevron.right").resizable().scaledToFit()
+        case .antigravityCli:
+            Image(systemName: "sparkle").resizable().scaledToFit()
+        case .kimiCode:
+            Image(systemName: "moon").resizable().scaledToFit()
+        case .zcode:
+            Image(systemName: "z.square").resizable().scaledToFit()
+        }
     }
 }
 
@@ -334,20 +350,15 @@ struct SmallWidgetView: View {
             EmptyStateView()
         } else {
             VStack(alignment: .leading, spacing: 6) {
-                ProviderRow(
-                    provider: entry.snapshot?.claudeCode,
-                    providerID: .claudeCode,
-                    showProgress: false,
-                    showReset: true,
-                    showWeeklyReset: true
-                )
-                ProviderRow(
-                    provider: entry.snapshot?.codex,
-                    providerID: .codex,
-                    showProgress: false,
-                    showReset: true,
-                    showWeeklyReset: true
-                )
+                ForEach(entry.snapshot?.compactProviderIDs ?? [.claudeCode, .codex]) { id in
+                    ProviderRow(
+                        provider: entry.snapshot?.provider(id),
+                        providerID: id,
+                        showProgress: false,
+                        showReset: true,
+                        showWeeklyReset: true
+                    )
+                }
                 Spacer(minLength: 0)
                 UpdatedFooter(updatedAt: entry.snapshot?.updatedAt)
             }
@@ -365,25 +376,18 @@ struct MediumWidgetView: View {
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .top, spacing: 12) {
-                    ProviderRow(
-                        provider: entry.snapshot?.claudeCode,
-                        providerID: .claudeCode,
-                        showProgress: true,
-                        showReset: true,
-                        showTokens: true
-                    )
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-
-                    Divider()
-
-                    ProviderRow(
-                        provider: entry.snapshot?.codex,
-                        providerID: .codex,
-                        showProgress: true,
-                        showReset: true,
-                        showTokens: true
-                    )
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    let ids = entry.snapshot?.compactProviderIDs ?? [.claudeCode, .codex]
+                    ForEach(Array(ids.enumerated()), id: \.element) { index, id in
+                        if index > 0 { Divider() }
+                        ProviderRow(
+                            provider: entry.snapshot?.provider(id),
+                            providerID: id,
+                            showProgress: true,
+                            showReset: true,
+                            showTokens: true
+                        )
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                    }
                 }
                 Spacer(minLength: 0)
                 UpdatedFooter(updatedAt: entry.snapshot?.updatedAt)

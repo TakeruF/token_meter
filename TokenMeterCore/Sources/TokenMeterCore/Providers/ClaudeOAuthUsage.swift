@@ -131,12 +131,16 @@ public protocol ClaudeCredentialProviding: Sendable {
     /// The token plus its expiry. Defaults to wrapping `accessToken()` with an
     /// unknown expiry, so existing conformances keep working unchanged.
     func credential() throws -> ClaudeCredential
+    /// Drops any copy kept between reads. A no-op for providers that keep none.
+    func invalidateCachedCredential()
 }
 
 public extension ClaudeCredentialProviding {
     func credential() throws -> ClaudeCredential {
         ClaudeCredential(accessToken: try accessToken(), expiresAt: nil)
     }
+
+    func invalidateCachedCredential() {}
 }
 
 public enum ClaudeCredentialJSONDecoder {
@@ -371,6 +375,12 @@ public struct ClaudeUsageFetchResult: Sendable, Equatable {
 
 public protocol ClaudeUsageServicing: Sendable {
     func usage(forceRefresh: Bool) async -> ClaudeUsageFetchResult
+    /// Forgets any credential copy, e.g. when the user turns the usage check off.
+    func clearCredentialCache() async
+}
+
+public extension ClaudeUsageServicing {
+    func clearCredentialCache() async {}
 }
 
 public actor ClaudeUsageService: ClaudeUsageServicing {
@@ -384,7 +394,7 @@ public actor ClaudeUsageService: ClaudeUsageServicing {
     private var inFlight: Task<ClaudeUsageResponse, Error>?
 
     public init(
-        credentials: any ClaudeCredentialProviding = KeychainClaudeCredentialProvider(),
+        credentials: any ClaudeCredentialProviding = CachingClaudeCredentialProvider.shared,
         client: any ClaudeUsageAPIClientProtocol = ClaudeUsageAPIClient(),
         refreshInterval: TimeInterval = 5 * 60,
         now: @escaping @Sendable () -> Date = { Date() }
@@ -417,12 +427,39 @@ public actor ClaudeUsageService: ClaudeUsageServicing {
             if credential.isExpired(now: clock()) {
                 throw ClaudeUsageError.sessionExpired
             }
-            return try await client.fetchUsage(accessToken: credential.accessToken)
+            do {
+                return try await client.fetchUsage(accessToken: credential.accessToken)
+            } catch ClaudeUsageError.unauthorized {
+                // A kept copy may have been revoked (a new /login, for instance).
+                // Read Claude Code's item once more, and retry only with a new token —
+                // unless the check was turned off meanwhile (the task is then cancelled).
+                try Task.checkCancellation()
+                credentials.invalidateCachedCredential()
+                let fresh = try credentials.credential()
+                if Task.isCancelled {
+                    credentials.invalidateCachedCredential()
+                    throw CancellationError()
+                }
+                guard fresh.accessToken != credential.accessToken, !fresh.isExpired(now: clock()) else {
+                    throw ClaudeUsageError.unauthorized
+                }
+                return try await client.fetchUsage(accessToken: fresh.accessToken)
+            }
         }
         inFlight = task
         let result = await result(of: task)
-        inFlight = nil
+        if inFlight == task { inFlight = nil }
         return result
+    }
+
+    /// Called when the user turns the check off: stops a request still under way,
+    /// so it cannot read Claude Code's item again, and forgets the kept copy.
+    /// `async` to match the requirement exactly: a synchronous method would lose to
+    /// the protocol's async default, which does nothing.
+    public func clearCredentialCache() async {
+        inFlight?.cancel()
+        inFlight = nil
+        credentials.invalidateCachedCredential()
     }
 
     private func result(of task: Task<ClaudeUsageResponse, Error>) async -> ClaudeUsageFetchResult {

@@ -24,7 +24,7 @@
 "Local session tokens and optional plan usage" = "로컬 세션 토큰 및 선택 가능한 요금제 사용량";
 "Local sessions, 5-hour usage, and weekly usage" = "로컬 세션, 5시간 사용량 및 주간 사용량";
 "Show Claude plan usage" = "Claude 요금제 사용량 표시";
-"Optional. Token Meter reads Claude Code's Keychain sign-in only to request usage from Anthropic. The credential is never saved or logged." = "선택 사항입니다. Token Meter는 Anthropic에 사용량을 요청할 때만 Claude Code의 키체인 로그인 정보를 읽습니다. 인증 정보는 저장하거나 기록하지 않습니다.";
+"Optional. Token Meter reads Claude Code's Keychain sign-in only to request usage from Anthropic. It keeps just the access token in its own Keychain item, so macOS asks less often, and never logs it." = "선택 사항입니다. Token Meter는 Anthropic에 사용량을 요청할 때만 Claude Code의 키체인 로그인 정보를 읽습니다. macOS가 덜 묻도록 액세스 토큰만 자체 키체인 항목에 보관하며, 기록하지 않습니다.";
 "Select at least one provider to continue." = "계속하려면 제공자를 하나 이상 선택하세요.";
 "Make it yours" = "나에게 맞게 설정";
 "Keep usage close in the menu bar, then open Dashboard when you want the details." = "메뉴 막대에서 빠르게 확인하고 자세한 내용이 필요할 때 대시보드를 여세요.";
@@ -57,7 +57,7 @@
 
 "Providers" = "제공자";
 "Use Claude Code sign-in for usage checks" = "사용량 확인에 Claude Code 로그인 사용";
-"When enabled, Token Meter reads Claude Code-credentials from macOS Keychain and sends the access token only to api.anthropic.com/api/oauth/usage. The token is never stored, logged, or included in the widget snapshot." = "활성화하면 Token Meter가 macOS 키체인에서 Claude Code-credentials를 읽고 액세스 토큰을 [api.anthropic.com/api/oauth/usage](https://api.anthropic.com/api/oauth/usage)에만 전송합니다. 토큰은 저장, 기록 또는 위젯 데이터에 포함되지 않습니다.";
+"When enabled, Token Meter reads Claude Code-credentials from macOS Keychain and sends the access token only to api.anthropic.com/api/oauth/usage. A copy of the access token is kept only in Token Meter's own Keychain item, so macOS asks less often. It is never logged or included in the widget snapshot, and is deleted when you turn this off." = "활성화하면 Token Meter가 macOS 키체인에서 Claude Code-credentials를 읽고 액세스 토큰을 [api.anthropic.com/api/oauth/usage](https://api.anthropic.com/api/oauth/usage)에만 전송합니다. macOS가 덜 묻도록 액세스 토큰 사본을 Token Meter 전용 키체인 항목에만 보관합니다. 기록하거나 위젯 데이터에 포함하지 않으며, 끄면 삭제합니다.";
 "This integration uses an OAuth endpoint that Anthropic may change without notice. Turn it off here at any time to stop Keychain and network access." = "이 연동은 Anthropic이 예고 없이 변경할 수 있는 OAuth 엔드포인트를 사용합니다. 언제든 여기서 끄면 키체인 및 네트워크 접근을 중지할 수 있습니다.";
 "Time windows" = "시간 창";
 "Show the 5-hour window" = "5시간 창 표시";
@@ -168,7 +168,7 @@
 "With the menu bar item hidden, Token Meter keeps a Dock icon so you can still open this window." = "메뉴 막대 항목을 숨기면 이 창을 다시 열 수 있도록 Token Meter가 Dock 아이콘을 유지합니다.";
 "Show in the menu bar" = "메뉴 막대에 표시";
 "Remaining usage percentage" = "잔여 사용량 비율";
-"This selection applies to Claude Code and Codex. Codex Pro 100 / 200 / 500 always show their weekly limit because they have no account-wide 5-hour limit." = "이 선택은 Claude Code와 Codex 모두에 적용됩니다. Codex Pro 100 / 200 / 500에는 계정 전체 5시간 한도가 없으므로 항상 주간 한도를 표시합니다.";
+"This selection applies to Claude Code, Codex, and Antigravity (its Gemini limits). Codex Pro 100 / 200 / 500 always show their weekly limit because they have no account-wide 5-hour limit." = "이 선택은 Claude Code, Codex, Antigravity(Gemini 한도)에 적용됩니다. Codex Pro 100 / 200 / 500에는 계정 전체 5시간 한도가 없으므로 항상 주간 한도를 표시합니다.";
 "Today's token count" = "오늘의 토큰 수";
 "Countdown to the next 5-hour reset" = "다음 5시간 재설정까지 남은 시간";
 "What Token Meter reads" = "Token Meter가 읽는 정보";
@@ -225,7 +225,7 @@
 "~/.claude/projects — Claude Code session logs (token counts only)" = "~/.claude/projects — Claude Code 세션 로그(토큰 수만)";
 "~/.codex/sessions — Codex rollout logs (token counts, usage %, reset time)" = "~/.codex/sessions — Codex rollout 로그(토큰 수, 사용률, 재설정 시간)";
 "macOS Keychain item Claude Code-credentials — only when Claude usage checks are enabled" = "macOS 키체인의 Claude Code-credentials — Claude 사용량 확인을 켠 경우에만";
-"OAuth tokens are sent only to Anthropic and are never stored by Token Meter." = "OAuth 토큰은 Anthropic에만 전송되며 Token Meter에 저장되지 않습니다.";
+"OAuth tokens are sent only to Anthropic. Token Meter keeps only the access token, in its own Keychain item." = "OAuth 토큰은 Anthropic에만 전송됩니다. Token Meter는 액세스 토큰만 자체 키체인 항목에 보관합니다.";
 "Prompts and replies are never parsed or stored — only counts, times, and model names." = "프롬프트와 응답은 분석하거나 저장하지 않으며 토큰 수, 시간, 모델 이름만 저장합니다.";
 "Plan remaining percentages and reset times when OAuth usage checks are enabled" = "OAuth 사용량 확인을 켜면 요금제 잔여 비율과 재설정 시간 표시";
 "5-hour reset time is estimated from activity on this Mac, not reported by Claude Code" = "5시간 재설정 시간은 Claude Code 보고값이 아니라 이 Mac의 활동을 기준으로 추정";
@@ -348,7 +348,7 @@
 "Manual steps…" = "수동 단계…";
 "OK" = "확인";
 "Let macOS ask about the Claude Code sign-in?" = "Claude Code 로그인에 대해 macOS가 묻도록 할까요?";
-"Token Meter will read the “Claude Code-credentials” Keychain item once, right now. macOS shows its own approval dialog — choose Always Allow so it stops asking on every refresh. The token is only used to ask Anthropic for your plan usage, and is never stored, logged, or put in the widget." = "Token Meter가 지금 “Claude Code-credentials” 키체인 항목을 한 번만 읽습니다. macOS 자체 승인 대화상자가 표시되며, “항상 허용”을 선택하면 새로 고칠 때마다 묻지 않습니다. 토큰은 Anthropic에 플랜 사용량을 조회하는 데만 사용되며 저장·기록되거나 위젯에 포함되지 않습니다.";
+"Token Meter will read the “Claude Code-credentials” Keychain item once, right now. macOS shows its own approval dialog — choose Always Allow so it stops asking. Token Meter then keeps the access token in its own Keychain item, so macOS asks again only after Claude Code refreshes it. The token is only used to ask Anthropic for your plan usage, and is never logged or put in the widget." = "Token Meter가 지금 “Claude Code-credentials” 키체인 항목을 한 번만 읽습니다. macOS 자체 승인 대화상자가 표시되면 “항상 허용”을 선택하세요. 읽은 액세스 토큰은 Token Meter 전용 키체인 항목에 보관하므로 Claude Code가 토큰을 갱신한 뒤에만 다시 묻습니다. 토큰은 Anthropic에 플랜 사용량을 조회하는 데만 사용되며 기록되거나 위젯에 포함되지 않습니다.";
 "Keychain access granted" = "키체인 접근이 허용되었습니다";
 "Token Meter can read the Claude Code sign-in and will show your plan usage from the next refresh." = "Token Meter가 Claude Code 로그인을 읽을 수 있습니다. 다음 새로 고침부터 플랜 사용량이 표시됩니다.";
 "Keychain access granted. Claude plan usage will appear on the next refresh." = "키체인 접근이 허용되었습니다. 다음 새로 고침부터 Claude 플랜 사용량이 표시됩니다.";
@@ -374,3 +374,46 @@
 "Codex Spark 5-hour" = "Codex Spark 5시간 한도";
 "Codex Spark weekly" = "Codex Spark 주간 한도";
 "Percentage window" = "잔여량 기준";
+
+/* Antigravity CLI */
+"Also track Antigravity CLI (agy). Off by default — turn it on if you use agy in the terminal." = "Antigravity CLI(agy)도 추적합니다. 기본값은 꺼짐 — 터미널에서 agy를 사용한다면 켜세요.";
+"Install Antigravity CLI and run agy once. Token Meter needs no CLI on your PATH — it only reads the conversation history." = "Antigravity CLI를 설치하고 agy를 한 번 실행하세요. Token Meter는 CLI가 PATH에 없어도 됩니다 — 대화 기록만 읽습니다.";
+"Antigravity CLI is present but hasn't saved a conversation yet. Run agy once, then Re-check." = "Antigravity CLI는 있지만 아직 저장된 대화가 없습니다. agy를 한 번 실행한 후 다시 확인을 누르세요.";
+"No Antigravity CLI data found. Install it and run agy once. Token Meter does not need the CLI on your PATH — it only reads the conversation history." = "Antigravity CLI 데이터를 찾을 수 없습니다. 설치하고 agy를 한 번 실행하세요. Token Meter는 CLI가 PATH에 없어도 됩니다 — 대화 기록만 읽습니다.";
+"Antigravity CLI is present but has not saved any conversations yet. Run agy once and the usage will appear here." = "Antigravity CLI는 있지만 아직 저장된 대화가 없습니다. agy를 한 번 실행하면 여기에 사용량이 표시됩니다.";
+"Gemini 5-hour" = "Gemini 5시간";
+"Gemini weekly" = "Gemini 주간";
+"Claude & GPT 5-hour" = "Claude·GPT 5시간";
+"Claude & GPT weekly" = "Claude·GPT 주간";
+"Antigravity quota is off" = "Antigravity 한도가 꺼져 있습니다";
+"Enable it in Settings to read your Antigravity limits with agy usage." = "설정에서 켜면 agy usage로 Antigravity 한도를 읽습니다.";
+"Antigravity quota has not been loaded yet." = "Antigravity 한도가 아직 로드되지 않았습니다.";
+"Show Claude & GPT quotas" = "Claude·GPT 한도 표시";
+"Antigravity quota" = "Antigravity 한도";
+"Use agy to check the Antigravity quota" = "agy로 Antigravity 한도 확인";
+"When enabled, Token Meter runs agy usage about every 5 minutes. agy asks Google for your 5-hour and weekly limits with its own sign-in; Token Meter never reads that sign-in." = "켜면 Token Meter가 약 5분마다 agy usage를 실행합니다. 5시간·주간 한도는 agy가 자체 로그인으로 Google에 조회하며, Token Meter는 그 로그인 정보를 읽지 않습니다.";
+"Token counts come from the local conversation history either way. Turn this off at any time to stop running agy." = "토큰 수는 어느 경우든 로컬 대화 기록에서 집계합니다. 언제든 끄면 agy 실행이 중지됩니다.";
+"Show Antigravity quota" = "Antigravity 한도 표시";
+"On by default — turn it off if you'd rather not. Token Meter runs agy usage, which asks Google for your 5-hour and weekly limits. agy's sign-in is never read by Token Meter." = "기본값은 켜짐이며, 원하지 않으면 끄세요. Token Meter가 agy usage를 실행하면 agy가 Google에 5시간 및 주간 한도를 조회합니다. Token Meter는 agy의 로그인 정보를 읽지 않습니다.";
+"Antigravity quota needs the agy command. Install Antigravity CLI, then refresh." = "Antigravity 한도를 보려면 agy 명령이 필요합니다. Antigravity CLI를 설치한 후 새로 고치세요.";
+"agy usage did not respond in time. The last successful value is still shown when available." = "agy usage가 제시간에 응답하지 않았습니다. 마지막으로 성공한 값이 있으면 표시합니다.";
+"agy usage could not read the quota. Run agy once to check that you are signed in, then refresh." = "agy usage로 한도를 읽지 못했습니다. agy를 한 번 실행해 로그인 상태를 확인한 후 새로 고치세요.";
+"Antigravity quota data uses an unfamiliar format and cannot currently be displayed." = "Antigravity 한도 데이터 형식이 익숙하지 않아 현재 표시할 수 없습니다.";
+"Antigravity CLI conversation history — token counts only" = "Antigravity CLI 대화 기록 — 토큰 수만";
+"Antigravity quota via agy usage; conversation history adds token counts" = "agy usage로 Antigravity 한도를 가져오며 대화 기록으로 토큰 수 추가";
+"No Antigravity CLI conversations yet" = "아직 Antigravity CLI 대화가 없습니다";
+
+/* Kimi Code CLI / ZCode */
+"Kimi Code CLI and ZCode count tokens only — enable them if you use those tools." = "Kimi Code CLI와 ZCode는 토큰 수만 집계합니다. 사용 중이라면 켜세요.";
+"Also track Kimi Code CLI or ZCode. Token counts only. Off by default — turn them on if you use those tools." = "Kimi Code CLI나 ZCode도 추적합니다. 토큰 수만 집계합니다. 기본값은 꺼짐이므로 사용 중이라면 켜세요.";
+"Install Kimi Code CLI and run it once. Token Meter needs no CLI on your PATH — it only reads the session logs." = "Kimi Code CLI를 설치하고 한 번 실행하세요. Token Meter는 PATH의 CLI가 필요 없으며 세션 로그만 읽습니다.";
+"Kimi Code CLI is present but hasn't written a session log yet. Run kimi once, then Re-check." = "Kimi Code CLI는 있지만 아직 세션 로그가 없습니다. kimi를 한 번 실행한 뒤 다시 확인하세요.";
+"Install ZCode and run it once. Token Meter only reads its usage database." = "ZCode를 설치하고 한 번 실행하세요. Token Meter는 사용량 데이터베이스만 읽습니다.";
+"ZCode is present but hasn't recorded any usage yet. Run a task in ZCode, then Re-check." = "ZCode는 있지만 아직 기록된 사용량이 없습니다. ZCode에서 작업을 실행한 뒤 다시 확인하세요.";
+"No Kimi Code CLI data found. Install it and run it once. Token Meter does not need the CLI on your PATH — it only reads the session logs." = "Kimi Code CLI 데이터를 찾을 수 없습니다. 설치하고 한 번 실행하세요. Token Meter는 PATH의 CLI가 필요 없으며 세션 로그만 읽습니다.";
+"Kimi Code CLI is present but has not written any session logs yet. Run kimi once and the usage will appear here." = "Kimi Code CLI는 있지만 아직 세션 로그가 없습니다. kimi를 한 번 실행하면 여기에 사용량이 표시됩니다.";
+"No ZCode data found. Install ZCode and run it once. Token Meter only reads its usage database." = "ZCode 데이터를 찾을 수 없습니다. ZCode를 설치하고 한 번 실행하세요. Token Meter는 사용량 데이터베이스만 읽습니다.";
+"ZCode is present but has not recorded any usage yet. Run a task in ZCode and the usage will appear here." = "ZCode는 있지만 아직 기록된 사용량이 없습니다. ZCode에서 작업을 실행하면 여기에 사용량이 표시됩니다.";
+"Kimi Code session logs — token counts only" = "Kimi Code 세션 로그 — 토큰 수만";
+"No Kimi Code session logs yet" = "아직 Kimi Code 세션 로그가 없습니다";
+"ZCode usage database — token counts only" = "ZCode 사용량 데이터베이스 — 토큰 수만";

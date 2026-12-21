@@ -4,6 +4,9 @@ public enum UsageProviderID: String, Codable, Sendable, CaseIterable, Identifiab
     case claudeCode
     case codex
     case copilotCli
+    case antigravityCli
+    case kimiCode
+    case zcode
 
     public var id: String { rawValue }
 
@@ -12,6 +15,9 @@ public enum UsageProviderID: String, Codable, Sendable, CaseIterable, Identifiab
         case .claudeCode: return "Claude"
         case .codex: return "Codex"
         case .copilotCli: return "Copilot"
+        case .antigravityCli: return "Antigravity"
+        case .kimiCode: return "Kimi Code"
+        case .zcode: return "ZCode"
         }
     }
 
@@ -20,6 +26,9 @@ public enum UsageProviderID: String, Codable, Sendable, CaseIterable, Identifiab
         case .claudeCode: return "Claude"
         case .codex: return "Codex"
         case .copilotCli: return "Copilot"
+        case .antigravityCli: return "Antigravity"
+        case .kimiCode: return "Kimi"
+        case .zcode: return "ZCode"
         }
     }
 }
@@ -102,6 +111,11 @@ public struct UsageSnapshot: Codable, Identifiable, Sendable, Equatable {
     /// must be carried separately once the parser associates it with the model.
     public let sparkShortWindow: UsageWindow?
     public let sparkWeeklyWindow: UsageWindow?
+    /// Antigravity's second model group ("Claude and GPT models"), which has its own
+    /// 5-hour and weekly limits apart from the Gemini group in `shortWindow` /
+    /// `weeklyWindow`.
+    public let partnerModelsShortWindow: UsageWindow?
+    public let partnerModelsWeeklyWindow: UsageWindow?
 
     /// Codex windows removed after their reset deadline. Keep only the deadline
     /// so the UI can explain the missing quota without displaying a stale ratio.
@@ -113,6 +127,9 @@ public struct UsageSnapshot: Codable, Identifiable, Sendable, Equatable {
     /// Metadata for quota data fetched through the Claude Code OAuth credential.
     public let quotaIsCached: Bool
     public let quotaError: ClaudeUsageError?
+    /// Why the quota could not be refreshed, for providers other than Claude. Unlike
+    /// `quotaError` it never marks the local token counts as unreadable.
+    public let quotaErrorMessage: String?
     public let quotaIntegrationEnabled: Bool
 
     /// Token counts over the same two windows — a *measurement*, available for both
@@ -185,11 +202,14 @@ public struct UsageSnapshot: Codable, Identifiable, Sendable, Equatable {
         sonnetWeeklyWindow: UsageWindow? = nil,
         sparkShortWindow: UsageWindow? = nil,
         sparkWeeklyWindow: UsageWindow? = nil,
+        partnerModelsShortWindow: UsageWindow? = nil,
+        partnerModelsWeeklyWindow: UsageWindow? = nil,
         expiredShortWindowResetsAt: Date? = nil,
         expiredWeeklyWindowResetsAt: Date? = nil,
         quotaUpdatedAt: Date? = nil,
         quotaIsCached: Bool = false,
         quotaError: ClaudeUsageError? = nil,
+        quotaErrorMessage: String? = nil,
         quotaIntegrationEnabled: Bool = false,
         shortWindowUsage: TokenWindowUsage? = nil,
         weeklyWindowUsage: TokenWindowUsage? = nil,
@@ -213,11 +233,14 @@ public struct UsageSnapshot: Codable, Identifiable, Sendable, Equatable {
         self.sonnetWeeklyWindow = sonnetWeeklyWindow
         self.sparkShortWindow = sparkShortWindow
         self.sparkWeeklyWindow = sparkWeeklyWindow
+        self.partnerModelsShortWindow = partnerModelsShortWindow
+        self.partnerModelsWeeklyWindow = partnerModelsWeeklyWindow
         self.expiredShortWindowResetsAt = expiredShortWindowResetsAt
         self.expiredWeeklyWindowResetsAt = expiredWeeklyWindowResetsAt
         self.quotaUpdatedAt = quotaUpdatedAt
         self.quotaIsCached = quotaIsCached
         self.quotaError = quotaError
+        self.quotaErrorMessage = quotaErrorMessage
         self.quotaIntegrationEnabled = quotaIntegrationEnabled
         self.shortWindowUsage = shortWindowUsage
         self.weeklyWindowUsage = weeklyWindowUsage
@@ -249,12 +272,20 @@ public struct UsageSnapshot: Codable, Identifiable, Sendable, Equatable {
             (QuotaWindowKind.sonnetWeekly, sonnetWeeklyWindow),
             (QuotaWindowKind.codexSparkShort, sparkShortWindow),
             (QuotaWindowKind.codexSparkWeekly, sparkWeeklyWindow),
+            (QuotaWindowKind.partnerModelsShort, partnerModelsShortWindow),
+            (QuotaWindowKind.partnerModelsWeekly, partnerModelsWeeklyWindow),
         ].compactMap { kind, window in window.map { (kind, $0) } }
     }
 
     public var hasQuotaInformation: Bool {
         shortWindow != nil || weeklyWindow != nil || sonnetWeeklyWindow != nil
             || sparkShortWindow != nil || sparkWeeklyWindow != nil
+            || partnerModelsShortWindow != nil || partnerModelsWeeklyWindow != nil
+    }
+
+    /// The quota failure to show, whichever provider reported it.
+    public var quotaErrorDescription: String? {
+        quotaError?.errorDescription ?? quotaErrorMessage
     }
 }
 

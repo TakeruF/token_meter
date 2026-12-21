@@ -273,6 +273,9 @@ struct MainWindowView: View {
         .onChange(of: settings.claudeOAuthUsageEnabled) { _, _ in
             Task { await monitor.providerSettingsChanged() }
         }
+        .onChange(of: settings.antigravityQuotaEnabled) { _, _ in
+            Task { await monitor.providerSettingsChanged() }
+        }
     }
 
     private var shouldShowOnboarding: Bool {

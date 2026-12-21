@@ -96,7 +96,10 @@ enum ClaudeSignIn {
     static func probeCredential() async -> CredentialProbe {
         await Task.detached(priority: .userInitiated) {
             do {
-                let credential = try KeychainClaudeCredentialProvider().credential()
+                // Read Claude Code's item itself (this is what raises the dialog),
+                // and keep the token so routine refreshes need not open it again.
+                CachingClaudeCredentialProvider.shared.invalidateCachedCredential()
+                let credential = try CachingClaudeCredentialProvider.shared.credential()
                 return credential.isExpired() ? .expired : .granted
             } catch let error as ClaudeCredentialError {
                 switch error {
@@ -289,7 +292,7 @@ enum ClaudeConnectFlow {
     private static func offerKeychainAccess() async -> Outcome {
         switch ClaudeConnectPrompt.ask(
             title: "Let macOS ask about the Claude Code sign-in?",
-            message: "Token Meter will read the “Claude Code-credentials” Keychain item once, right now. macOS shows its own approval dialog — choose Always Allow so it stops asking on every refresh. The token is only used to ask Anthropic for your plan usage, and is never stored, logged, or put in the widget.",
+            message: "Token Meter will read the “Claude Code-credentials” Keychain item once, right now. macOS shows its own approval dialog — choose Always Allow so it stops asking. Token Meter then keeps the access token in its own Keychain item, so macOS asks again only after Claude Code refreshes it. The token is only used to ask Anthropic for your plan usage, and is never logged or put in the widget.",
             confirm: "Continue"
         ) {
         case .cancel:

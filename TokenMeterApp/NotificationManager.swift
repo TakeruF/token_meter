@@ -55,7 +55,7 @@ actor NotificationManager {
                 title: AppLocalization.format(
                     "%@ %@ quota reset",
                     provider.displayName,
-                    AppLocalization.string(kind.label)
+                    AppLocalization.string(kind.label(for: provider))
                 ),
                 body: ""
             )
@@ -85,7 +85,7 @@ actor NotificationManager {
                 title: AppLocalization.format(
                     "%@ %@: %@",
                     provider.displayName,
-                    AppLocalization.string(kind.label),
+                    AppLocalization.string(kind.label(for: provider)),
                     AppLocalization.string(level.label)
                 ),
                 body: body

@@ -8,6 +8,8 @@ public enum QuotaWindowKind: String, Sendable, CaseIterable {
     case sonnetWeekly
     case codexSparkShort
     case codexSparkWeekly
+    case partnerModelsShort
+    case partnerModelsWeekly
 
     /// Localization key naming this window, matching the UI's own row titles.
     public var label: String {
@@ -17,6 +19,18 @@ public enum QuotaWindowKind: String, Sendable, CaseIterable {
         case .sonnetWeekly: return "Sonnet weekly"
         case .codexSparkShort: return "Codex Spark 5-hour"
         case .codexSparkWeekly: return "Codex Spark weekly"
+        case .partnerModelsShort: return "Claude & GPT 5-hour"
+        case .partnerModelsWeekly: return "Claude & GPT weekly"
+        }
+    }
+
+    /// The label as one provider's UI shows it. Antigravity's main windows belong to
+    /// its Gemini group, so they are named for it next to the Claude & GPT group.
+    public func label(for provider: UsageProviderID) -> String {
+        switch (provider, self) {
+        case (.antigravityCli, .short): return "Gemini 5-hour"
+        case (.antigravityCli, .weekly): return "Gemini weekly"
+        default: return label
         }
     }
 }
@@ -30,6 +44,8 @@ public extension UsageSnapshot {
         case .sonnetWeekly: return sonnetWeeklyWindow
         case .codexSparkShort: return sparkShortWindow
         case .codexSparkWeekly: return sparkWeeklyWindow
+        case .partnerModelsShort: return partnerModelsShortWindow
+        case .partnerModelsWeekly: return partnerModelsWeeklyWindow
         }
     }
 
