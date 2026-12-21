@@ -65,15 +65,14 @@ public actor KimiCodeUsageProvider: UsageProvider {
         case .available: break
         }
 
-        // Newest first for freshness; older transcripts without a cursor were never
-        // imported, so add them once for a historical backfill.
+        // Newest first for freshness. Older transcripts are added only when they
+        // hold bytes not yet read — never imported, or written to after their last
+        // read while more than `maxFilesPerRefresh` others were busier.
         let allFiles = TokenMeterPaths.kimiCodeWireFiles(in: sessionsRoot)
         let recentFiles = Array(allFiles.prefix(maxFilesPerRefresh))
-        let historicalBackfill = allFiles.dropFirst(recentFiles.count).filter {
-            store.cursor(forPath: $0.path) == 0
-        }
+        let olderUnread = allFiles.dropFirst(recentFiles.count).filter { hasUnreadBytes($0) }
 
-        for file in (recentFiles + historicalBackfill).reversed() {   // oldest -> newest
+        for file in (recentFiles + olderUnread).reversed() {   // oldest -> newest
             if Task.isCancelled { break }
 
             let path = file.path
@@ -118,6 +117,13 @@ public actor KimiCodeUsageProvider: UsageProvider {
             totalTokens: today?.totalTokens,
             source: .localLog
         )
+    }
+
+    /// True when the file's size differs from its cursor: new lines, never read,
+    /// or rewritten shorter (the reader resets those).
+    private func hasUnreadBytes(_ file: URL) -> Bool {
+        guard let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize else { return false }
+        return store.cursor(forPath: file.path) != UInt64(size)
     }
 
     public func startMonitoring(onChange: @escaping @Sendable () -> Void) async throws {

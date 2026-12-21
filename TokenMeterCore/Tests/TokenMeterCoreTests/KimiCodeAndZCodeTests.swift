@@ -87,6 +87,40 @@ final class KimiCodeTests: XCTestCase {
         XCTAssertEqual(snapshot.modelName, "moonshot-cn/kimi-k3")
     }
 
+    func testOlderTranscriptWithUnreadLinesIsStillImported() async throws {
+        let home = makeTempDirectory()
+        let sessions = home.appendingPathComponent("sessions")
+        let now = Int64(Date().timeIntervalSince1970 * 1_000)
+        func wire(_ session: String) throws -> URL {
+            let dir = sessions.appendingPathComponent("wd_x/\(session)/agents/main")
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            return dir.appendingPathComponent("wire.jsonl")
+        }
+        let older = try wire("session_old")
+        let newer = try wire("session_new")
+        try (record(input: 100, output: 10, time: now - 3_000) + "\n").write(to: older, atomically: true, encoding: .utf8)
+        try (record(input: 50, output: 5, time: now - 2_000) + "\n").write(to: newer, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-60)], ofItemAtPath: older.path)
+
+        let store = try makeTempStore()
+        let provider = KimiCodeUsageProvider(home: home, sessionsRoot: sessions, store: store, maxFilesPerRefresh: 1)
+        var snapshot = try await provider.fetchCurrentUsage()
+        XCTAssertEqual(snapshot.totalTokens, 165)
+
+        // The older transcript gets a new record but stays outside the newest file.
+        let handle = try FileHandle(forWritingTo: older)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data((record(input: 7, output: 3, time: now - 1_000) + "\n").utf8))
+        try handle.close()
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-30)], ofItemAtPath: older.path)
+        try FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: newer.path)
+
+        snapshot = try await provider.fetchCurrentUsage()
+        XCTAssertEqual(snapshot.totalTokens, 175)
+        snapshot = try await provider.fetchCurrentUsage()
+        XCTAssertEqual(snapshot.totalTokens, 175)
+    }
+
     func testAvailabilityWithoutSessions() async throws {
         let store = try makeTempStore()
         let missing = makeTempDirectory().appendingPathComponent("absent")
@@ -205,6 +239,27 @@ final class ZCodeTests: XCTestCase {
         snapshot = try await provider.fetchCurrentUsage()
         XCTAssertEqual(snapshot.totalTokens, 1_111)
         XCTAssertEqual(snapshot.modelName, "GLM-5.2")
+    }
+
+    func testHistoryIsRebuiltAfterDeletingAllData() async throws {
+        let home = makeTempDirectory()
+        let dbDir = home.appendingPathComponent("cli/db")
+        try FileManager.default.createDirectory(at: dbDir, withIntermediateDirectories: true)
+        let url = dbDir.appendingPathComponent("db.sqlite")
+        let now = Int64(Date().timeIntervalSince1970 * 1_000)
+        try makeDatabase(at: url, [
+            Request(id: "a", started: now - 5_000, completed: now - 4_000, input: 1_000, output: 100),
+        ])
+
+        let store = try makeTempStore()
+        let provider = ZCodeUsageProvider(home: home, database: url, store: store)
+        var snapshot = try await provider.fetchCurrentUsage()
+        XCTAssertEqual(snapshot.totalTokens, 1_100)
+
+        // The database is unchanged, but its cursor is gone: read it again.
+        try store.deleteAllData()
+        snapshot = try await provider.fetchCurrentUsage()
+        XCTAssertEqual(snapshot.totalTokens, 1_100)
     }
 
     func testAvailabilityWithoutDatabase() async throws {

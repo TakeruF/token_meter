@@ -66,11 +66,13 @@ public actor ZCodeUsageProvider: UsageProvider {
         case .available: break
         }
 
-        // The cursor holds the latest request time (ms) imported so far.
+        // The cursor holds the latest request time (ms) imported so far. Read again
+        // when the database changed, on a manual refresh, or when the cursor was
+        // cleared (history deleted) — otherwise an unchanged database is skipped.
         let stamp = databaseStamp
-        if stamp != lastReadStamp {
-            let path = database.path
-            let cursor = Int64(clamping: store.cursor(forPath: path))
+        let path = database.path
+        let cursor = Int64(clamping: store.cursor(forPath: path))
+        if stamp != lastReadStamp || forceRefresh || cursor == 0 {
             let since = cursor > 0 ? max(0, cursor - Self.lookbackMillis) : 0
             do {
                 let result = try parser.parse(databaseAt: database, sinceMillis: since)

@@ -105,6 +105,38 @@ final class ClaudeCredentialCacheTests: XCTestCase {
         let tokens = await client.tokens
         XCTAssertEqual(tokens, ["same"])
     }
+
+    func testClearingThroughTheProtocolForgetsTheKeptCopy() async throws {
+        let store = MemoryStore()
+        let cache = CachingClaudeCredentialProvider(
+            source: CountingSource([ClaudeCredential(accessToken: "a", expiresAt: nil)]), store: store)
+        _ = try cache.credential()
+        XCTAssertNotNil(store.saved)
+
+        // ClaudeCodeUsageProvider holds the service as the protocol type.
+        let service: any ClaudeUsageServicing = ClaudeUsageService(credentials: cache, client: TokenCheckingClient(valid: "a"))
+        await service.clearCredentialCache()
+        XCTAssertNil(store.saved)
+    }
+
+    func testTurningTheCheckOffStopsAnInFlightRetry() async {
+        let source = CountingSource([
+            ClaudeCredential(accessToken: "revoked", expiresAt: nil),
+            ClaudeCredential(accessToken: "current", expiresAt: nil),
+        ])
+        let store = MemoryStore()
+        let cache = CachingClaudeCredentialProvider(source: source, store: store)
+        let client = TurnsOffDuringRequestClient()
+        let service = ClaudeUsageService(credentials: cache, client: client)
+        await client.attach(service)
+
+        let result = await service.usage(forceRefresh: true)
+        XCTAssertNotNil(result.error)
+        XCTAssertEqual(source.reads, 1, "Claude Code's item must not be read again once the check is off")
+        XCTAssertNil(store.saved)
+        let tokens = await client.tokens
+        XCTAssertEqual(tokens, ["revoked"])
+    }
 }
 
 private final class Clock: @unchecked Sendable {
@@ -141,5 +173,19 @@ private actor TokenCheckingClient: ClaudeUsageAPIClientProtocol {
         tokens.append(accessToken)
         guard accessToken == valid else { throw ClaudeUsageError.unauthorized }
         return try JSONDecoder().decode(ClaudeUsageResponse.self, from: Data("{}".utf8))
+    }
+}
+
+/// Answers 401, but first turns the usage check off — as if the user flipped the
+/// setting while the request was on the wire.
+private actor TurnsOffDuringRequestClient: ClaudeUsageAPIClientProtocol {
+    private var service: ClaudeUsageService?
+    private(set) var tokens: [String] = []
+    func attach(_ service: ClaudeUsageService) { self.service = service }
+
+    func fetchUsage(accessToken: String) async throws -> ClaudeUsageResponse {
+        tokens.append(accessToken)
+        await service?.clearCredentialCache()
+        throw ClaudeUsageError.unauthorized
     }
 }

@@ -431,9 +431,15 @@ public actor ClaudeUsageService: ClaudeUsageServicing {
                 return try await client.fetchUsage(accessToken: credential.accessToken)
             } catch ClaudeUsageError.unauthorized {
                 // A kept copy may have been revoked (a new /login, for instance).
-                // Read Claude Code's item once more, and retry only with a new token.
+                // Read Claude Code's item once more, and retry only with a new token —
+                // unless the check was turned off meanwhile (the task is then cancelled).
+                try Task.checkCancellation()
                 credentials.invalidateCachedCredential()
                 let fresh = try credentials.credential()
+                if Task.isCancelled {
+                    credentials.invalidateCachedCredential()
+                    throw CancellationError()
+                }
                 guard fresh.accessToken != credential.accessToken, !fresh.isExpired(now: clock()) else {
                     throw ClaudeUsageError.unauthorized
                 }
@@ -442,11 +448,17 @@ public actor ClaudeUsageService: ClaudeUsageServicing {
         }
         inFlight = task
         let result = await result(of: task)
-        inFlight = nil
+        if inFlight == task { inFlight = nil }
         return result
     }
 
-    public func clearCredentialCache() {
+    /// Called when the user turns the check off: stops a request still under way,
+    /// so it cannot read Claude Code's item again, and forgets the kept copy.
+    /// `async` to match the requirement exactly: a synchronous method would lose to
+    /// the protocol's async default, which does nothing.
+    public func clearCredentialCache() async {
+        inFlight?.cancel()
+        inFlight = nil
         credentials.invalidateCachedCredential()
     }
 
