@@ -5,6 +5,9 @@ struct MenuBarContentView: View {
     let monitor: UsageMonitor
     @State private var settings = AppSettings.shared
     @Environment(\.openWindow) private var openWindow
+    /// Natural height of the provider cards, measured so the scroll area can hug
+    /// its content and only start scrolling once the screen runs out.
+    @State private var cardsHeight: CGFloat = 0
 
     private var visibleProviders: [UsageProviderID] {
         settings.providers(on: .popover)
@@ -27,13 +30,23 @@ struct MenuBarContentView: View {
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 8)
             } else {
-                ForEach(visibleProviders) { id in
-                    ProviderCard(
-                        state: monitor.states[id],
-                        providerID: id,
-                        onRefresh: { Task { await monitor.refresh(reason: .manual) } }
-                    )
+                // With several providers the cards outgrow the screen. A menu bar
+                // window cannot extend past it, so without a scroll area the lower
+                // cards and the footer become unreachable.
+                ScrollView(.vertical) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(visibleProviders) { id in
+                            ProviderCard(
+                                state: monitor.states[id],
+                                providerID: id,
+                                onRefresh: { Task { await monitor.refresh(reason: .manual) } }
+                            )
+                        }
+                    }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardsHeight = $0 }
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(height: min(cardsHeight, maxCardsHeight))
             }
 
             Divider()
@@ -41,6 +54,14 @@ struct MenuBarContentView: View {
         }
         .padding(12)
         .frame(width: 340)
+    }
+
+    /// Room left for the cards on the screen showing the menu bar, after the
+    /// header, footer, padding and a margin below the menu bar.
+    private var maxCardsHeight: CGFloat {
+        let screen = NSScreen.main ?? NSScreen.screens.first
+        let available = screen?.visibleFrame.height ?? 800
+        return max(240, available - 130)
     }
 
     private var header: some View {
