@@ -101,6 +101,11 @@ final class AppSettings {
         static let claudeKeychainGranted = "claudeKeychainGranted"
         static let showCodex = "showCodex"
         static let showCopilotCli = "showCopilotCli"
+        static let showAntigravityCli = "showAntigravityCli"
+        static let antigravityQuota = "antigravityQuotaEnabled"
+        static let showAntigravityPartnerQuota = "showAntigravityPartnerQuota"
+        static let showKimiCode = "showKimiCode"
+        static let showZCode = "showZCode"
         static let refreshInterval = "refreshIntervalSeconds"
         static let menuBarStyle = "menuBarStyle"
         static let showMenuBarExtra = "showMenuBarExtra"
@@ -162,6 +167,25 @@ final class AppSettings {
     /// (smaller audience) and its models overlap Claude Code, so it stays hidden
     /// until the user explicitly enables it.
     var showCopilotCli: Bool { didSet { defaults.set(showCopilotCli, forKey: Key.showCopilotCli) } }
+    /// Opt-in for the same reason as Copilot: a secondary provider that only
+    /// reports token counts, hidden until the user turns it on.
+    var showAntigravityCli: Bool { didSet { defaults.set(showAntigravityCli, forKey: Key.showAntigravityCli) } }
+    /// Antigravity's quota lives on Google's servers, so reading it means running
+    /// `agy usage`, which contacts Google. On by default — it only runs once the user
+    /// has turned Antigravity itself on — and can be switched off in onboarding or
+    /// Settings.
+    var antigravityQuotaEnabled: Bool {
+        didSet { defaults.set(antigravityQuotaEnabled, forKey: Key.antigravityQuota) }
+    }
+    /// Antigravity's Claude & GPT model group has limits of its own, shown beside the
+    /// Gemini ones — the counterpart of the Codex Spark toggle.
+    var showAntigravityPartnerQuota: Bool {
+        didSet { defaults.set(showAntigravityPartnerQuota, forKey: Key.showAntigravityPartnerQuota) }
+    }
+    /// Opt-in for the same reason as Copilot: secondary providers that only report
+    /// token counts, hidden until the user turns them on.
+    var showKimiCode: Bool { didSet { defaults.set(showKimiCode, forKey: Key.showKimiCode) } }
+    var showZCode: Bool { didSet { defaults.set(showZCode, forKey: Key.showZCode) } }
 
     /// Seconds between periodic refreshes. The file watcher is the primary trigger;
     /// this is only a backstop, so the floor is deliberately high.
@@ -242,6 +266,11 @@ final class AppSettings {
             Key.claudeKeychainGranted: false,
             Key.showCodex: true,
             Key.showCopilotCli: false,
+            Key.showAntigravityCli: false,
+            Key.antigravityQuota: true,
+            Key.showAntigravityPartnerQuota: true,
+            Key.showKimiCode: false,
+            Key.showZCode: false,
             Key.refreshInterval: 300.0,
             Key.menuBarStyle: MenuBarStyle.compact.rawValue,
             Key.showMenuBarExtra: true,
@@ -273,6 +302,11 @@ final class AppSettings {
         claudeKeychainGranted = defaults.bool(forKey: Key.claudeKeychainGranted)
         showCodex = defaults.bool(forKey: Key.showCodex)
         showCopilotCli = defaults.bool(forKey: Key.showCopilotCli)
+        showAntigravityCli = defaults.bool(forKey: Key.showAntigravityCli)
+        antigravityQuotaEnabled = defaults.bool(forKey: Key.antigravityQuota)
+        showAntigravityPartnerQuota = defaults.bool(forKey: Key.showAntigravityPartnerQuota)
+        showKimiCode = defaults.bool(forKey: Key.showKimiCode)
+        showZCode = defaults.bool(forKey: Key.showZCode)
         refreshInterval = defaults.double(forKey: Key.refreshInterval)
         menuBarStyle = MenuBarStyle(rawValue: defaults.string(forKey: Key.menuBarStyle) ?? "") ?? .compact
         showMenuBarExtra = defaults.bool(forKey: Key.showMenuBarExtra)
@@ -314,6 +348,9 @@ final class AppSettings {
         if showClaudeCode { set.insert(.claudeCode) }
         if showCodex { set.insert(.codex) }
         if showCopilotCli { set.insert(.copilotCli) }
+        if showAntigravityCli { set.insert(.antigravityCli) }
+        if showKimiCode { set.insert(.kimiCode) }
+        if showZCode { set.insert(.zcode) }
         return set
     }
 

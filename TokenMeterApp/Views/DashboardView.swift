@@ -131,6 +131,20 @@ struct DashboardView: View {
     /// weekly visibility toggles gate the whole row here (they previously hid only
     /// the token counts, leaving the percentages on screen — a visible mismatch).
     /// Ignores the range picker on purpose: a 5-hour window over 30 days is a lie.
+    /// Why an opted-in quota check produced nothing, for the providers that have one.
+    private var quotaFailureMessages: [String] {
+        var messages: [String] = []
+        if settings.claudeOAuthUsageEnabled, providers.contains(.claudeCode),
+           let message = monitor.states[.claudeCode]?.snapshot?.quotaError?.errorDescription {
+            messages.append(message)
+        }
+        if settings.antigravityQuotaEnabled, providers.contains(.antigravityCli),
+           let message = monitor.states[.antigravityCli]?.snapshot?.quotaErrorMessage {
+            messages.append(AppLocalization.string(message))
+        }
+        return messages
+    }
+
     @ViewBuilder
     private var usageWindowsSection: some View {
         let showFive = settings.showFiveHourWindow
@@ -141,7 +155,10 @@ struct DashboardView: View {
             let hasFive = showFive && (s?.shortWindowUsage != nil || s?.shortWindow != nil)
             let hasWeekly = showWeekly
                 && (s?.weeklyWindowUsage != nil || s?.weeklyWindow != nil || s?.sonnetWeeklyWindow != nil)
-            return hasFive || hasWeekly
+            let hasPartner = settings.showAntigravityPartnerQuota
+                && ((showFive && s?.partnerModelsShortWindow != nil)
+                    || (showWeekly && s?.partnerModelsWeeklyWindow != nil))
+            return hasFive || hasWeekly || hasPartner
         }
 
         if !showing.isEmpty {
@@ -154,7 +171,7 @@ struct DashboardView: View {
 
                             if showFive, s?.shortWindowUsage != nil || s?.shortWindow != nil {
                                 WindowSummaryRow(
-                                    title: "5-hour",
+                                    title: QuotaWindowKind.short.label(for: id),
                                     usage: s?.shortWindowUsage,
                                     quota: s?.shortWindow
                                 )
@@ -164,13 +181,21 @@ struct DashboardView: View {
                                     let rolling = s?.weeklyWindow == nil
                                         && s?.weeklyWindowUsage?.boundary == .rolling
                                     WindowSummaryRow(
-                                        title: rolling ? "Last 7 days" : "Weekly",
+                                        title: rolling ? "Last 7 days" : QuotaWindowKind.weekly.label(for: id),
                                         usage: s?.weeklyWindowUsage,
                                         quota: s?.weeklyWindow
                                     )
                                 }
                                 if let sonnet = s?.sonnetWeeklyWindow {
                                     WindowSummaryRow(title: "Sonnet weekly", usage: nil, quota: sonnet)
+                                }
+                            }
+                            if settings.showAntigravityPartnerQuota {
+                                if showFive, let partner = s?.partnerModelsShortWindow {
+                                    WindowSummaryRow(title: "Claude & GPT 5-hour", usage: nil, quota: partner)
+                                }
+                                if showWeekly, let partner = s?.partnerModelsWeeklyWindow {
+                                    WindowSummaryRow(title: "Claude & GPT weekly", usage: nil, quota: partner)
                                 }
                             }
 
@@ -185,12 +210,14 @@ struct DashboardView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        } else if settings.claudeOAuthUsageEnabled,
-                  providers.contains(.claudeCode),
-                  let message = monitor.states[.claudeCode]?.snapshot?.quotaError?.errorDescription {
+        } else if !quotaFailureMessages.isEmpty {
             SectionBox("Usage windows") {
-                Label(message, systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(quotaFailureMessages, id: \.self) { message in
+                        Label(message, systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
+                    }
+                }
             }
         }
     }
@@ -922,15 +949,16 @@ struct QuotaProvenanceFootnote: View {
         if let snapshot, snapshot.hasQuotaInformation {
             VStack(alignment: .leading, spacing: 4) {
                 if snapshot.quotaIsCached == true {
+                    let failed = snapshot.quotaErrorDescription != nil
                     Label(
                         AppLocalization.string(
-                            snapshot.quotaError == nil ? "Showing cached value" : "Showing last successful value"
+                            failed ? "Showing last successful value" : "Showing cached value"
                         ),
-                        systemImage: snapshot.quotaError == nil ? "clock" : "clock.badge.exclamationmark"
+                        systemImage: failed ? "clock.badge.exclamationmark" : "clock"
                     )
                     .font(.caption)
                     .foregroundStyle(
-                        snapshot.quotaError == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange)
+                        failed ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary)
                     )
                 }
                 if let updated = snapshot.quotaUpdatedAt {
@@ -938,7 +966,7 @@ struct QuotaProvenanceFootnote: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
-                if let error = snapshot.quotaError?.errorDescription {
+                if let error = snapshot.quotaErrorDescription.map({ AppLocalization.string($0) }) {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .font(.caption2)
                         .foregroundStyle(.orange)

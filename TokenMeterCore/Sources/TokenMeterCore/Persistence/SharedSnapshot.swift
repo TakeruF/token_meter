@@ -148,6 +148,12 @@ public struct SharedSnapshot: Codable, Sendable, Equatable {
     public var codex: Provider?
     /// Optional for compatibility with snapshots written by older releases.
     public var copilotCli: Provider?
+    /// Optional for compatibility with snapshots written by older releases.
+    public var antigravityCli: Provider?
+    /// Optional for compatibility with snapshots written by older releases.
+    public var kimiCode: Provider?
+    /// Optional for compatibility with snapshots written by older releases.
+    public var zcode: Provider?
 
     public init(
         updatedAt: Date,
@@ -156,7 +162,10 @@ public struct SharedSnapshot: Codable, Sendable, Equatable {
         widgetBackgroundStyle: WidgetBackgroundStyle? = nil,
         claudeCode: Provider? = nil,
         codex: Provider? = nil,
-        copilotCli: Provider? = nil
+        copilotCli: Provider? = nil,
+        antigravityCli: Provider? = nil,
+        kimiCode: Provider? = nil,
+        zcode: Provider? = nil
     ) {
         self.updatedAt = updatedAt
         self.languageCode = languageCode
@@ -165,6 +174,9 @@ public struct SharedSnapshot: Codable, Sendable, Equatable {
         self.claudeCode = claudeCode
         self.codex = codex
         self.copilotCli = copilotCli
+        self.antigravityCli = antigravityCli
+        self.kimiCode = kimiCode
+        self.zcode = zcode
     }
 
     /// Formats a token count exactly as the main app would. Falls back to the metric
@@ -182,13 +194,29 @@ public struct SharedSnapshot: Codable, Sendable, Equatable {
         case .claudeCode: return claudeCode
         case .codex: return codex
         case .copilotCli: return copilotCli
+        case .antigravityCli: return antigravityCli
+        case .kimiCode: return kimiCode
+        case .zcode: return zcode
         }
     }
 
     /// True when at least one provider carries data worth showing. A snapshot
     /// without this renders as the widget's empty state, so we neither cache it
     /// nor let it replace a good one on screen.
-    public var hasData: Bool { claudeCode != nil || codex != nil || copilotCli != nil }
+    public var hasData: Bool {
+        UsageProviderID.allCases.contains { provider($0) != nil }
+    }
+
+    /// The two providers the small and medium widgets have room for: the first two
+    /// enabled ones in the app's usual order. Claude Code and Codex fill an empty
+    /// slot, exactly as those widgets showed before other providers existed.
+    public var compactProviderIDs: [UsageProviderID] {
+        var ids = UsageProviderID.allCases.filter { provider($0) != nil }
+        for fallback in [UsageProviderID.claudeCode, .codex] where ids.count < 2 && !ids.contains(fallback) {
+            ids.append(fallback)
+        }
+        return Array(ids.prefix(2))
+    }
 }
 
 /// Reads and writes the snapshot JSON in the App Group container.

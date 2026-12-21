@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Meter 1.4.0 Release Notes</title>
+  <style>
+    body { color: #252525; font: 15px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; line-height: 1.55; }
+    .notes { max-width: 44rem; margin: 0 auto; padding: 1rem 1.5rem; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.1rem; margin-top: 1.75rem; }
+    h3 { font-size: 1rem; margin-top: 1.25rem; }
+    ul { padding-left: 1.3rem; }
+  </style>
+</head>
+<body>
+<div class="notes">
+<h1>Token Meter 1.4.0</h1>
+<h2>English</h2>
+<p>Token Meter now tracks Antigravity CLI, Kimi Code CLI, and ZCode, and asks for your Keychain password far less often.</p>
+<h3>New</h3>
+<ul>
+<li><strong>Antigravity CLI (<code>agy</code>)</strong>: Measured token counts for every model call, read from agy's local conversation history. With the quota check on, Token Meter also shows the Gemini and Claude &amp; GPT 5-hour / weekly limits that <code>agy usage</code> reports — percentage, remaining allowance, and reset time. The quota check is on by default once you enable Antigravity, and can be turned off in onboarding or Settings.</li>
+<li><strong>Kimi Code CLI</strong> and <strong>ZCode</strong>: Measured token counts per request (input, cache, output, and reasoning for ZCode) with model names and history. Neither tool publishes its allowance locally, so only token counts are shown.</li>
+<li>All three providers are off by default. Turn them on in onboarding or Settings &gt; Providers.</li>
+</ul>
+<h3>Improvements</h3>
+<ul>
+<li>The Claude Keychain password dialog no longer returns on every refresh or after every update. Token Meter keeps a copy of only the access token (never the refresh token) in a Keychain item of its own, and reads Claude Code's item again only after Claude Code has refreshed its token. Turning off Claude plan usage deletes the copy. Token Meter still never refreshes the token itself.</li>
+<li>Small and medium widgets show the first two enabled providers.</li>
+<li>The Copilot widget icon no longer uses the Codex logo.</li>
+</ul>
+<h3>System Requirements</h3>
+<ul>
+<li>macOS 14.0 or later</li>
+<li>Apple Silicon / Intel Mac (Universal Binary)</li>
+</ul>
+<h3>Installation</h3>
+<p>Choose “Check for Updates…” in the app menu, or unzip <code>TokenMeter-1.4.0.zip</code> and move <code>TokenMeter.app</code> to <code>/Applications</code>.</p>
+<p>The app is Developer ID signed and notarized by Apple. Sparkle verifies update ZIPs with an EdDSA signature.</p>
+<hr>
+<h2>日本語</h2>
+<p>Antigravity CLI、Kimi Code CLI、ZCodeに対応し、Keychainのパスワード入力を求められる回数を大幅に減らしました。</p>
+<h3>新機能</h3>
+<ul>
+<li><strong>Antigravity CLI（<code>agy</code>）</strong>: agyのローカル会話履歴から、モデル呼び出しごとの実測トークン数を表示します。利用枠照会を有効にすると、<code>agy usage</code>が報告するGeminiとClaude・GPTの5時間枠・週間枠（使用率・残量・リセット時刻）も表示します。利用枠照会はAntigravityを有効にするとデフォルトでオンになり、オンボーディングや設定でオフにできます。</li>
+<li><strong>Kimi Code CLI</strong>と<strong>ZCode</strong>: リクエストごとの実測トークン数（入力・キャッシュ・出力、ZCodeは推論も）とモデル名・履歴を表示します。どちらも利用枠をローカルに公開していないため、トークン数のみの表示です。</li>
+<li>3つとも初期状態ではオフです。オンボーディングまたは設定 &gt; プロバイダーで有効にできます。</li>
+</ul>
+<h3>改善</h3>
+<ul>
+<li>ClaudeのKeychainパスワード確認が、更新のたびやアプリのアップデートのたびに表示されなくなりました。アクセストークンのコピーだけ（リフレッシュトークンは含まない）をToken Meter専用のKeychain項目に保持し、Claude Codeの項目はClaude Codeがトークンを更新した後にだけ読み直します。Claudeプラン利用状況をオフにするとコピーは削除されます。トークンの更新は従来どおりToken Meterでは行いません。</li>
+<li>小・中ウィジェットは、有効なプロバイダーの先頭2つを表示します。</li>
+<li>CopilotのウィジェットアイコンにCodexのロゴが使われていた問題を修正しました。</li>
+</ul>
+<h3>動作環境</h3>
+<ul>
+<li>macOS 14.0以降</li>
+<li>Apple Silicon / Intel Mac（Universal Binary）</li>
+</ul>
+<h3>インストール</h3>
+<p>メニューの「Check for Updates…」から更新するか、<code>TokenMeter-1.4.0.zip</code>を展開し、<code>TokenMeter.app</code>を<code>/Applications</code>へ移動してください。</p>
+<p>アプリはDeveloper ID署名・Apple公証済みです。更新ZIPはSparkleのEdDSA署名で検証されます。</p>
+<hr>
+<h2>中文</h2>
+<p>新增对 Antigravity CLI、Kimi Code CLI 和 ZCode 的支持，并大幅减少了要求输入钥匙串密码的次数。</p>
+<h3>新功能</h3>
+<ul>
+<li><strong>Antigravity CLI（<code>agy</code>）</strong>：从 agy 的本地对话记录读取每次模型调用的实测 Token 数。启用限额查询后，还会显示 <code>agy usage</code> 上报的 Gemini 以及 Claude 和 GPT 的 5 小时 / 每周限额（使用率、剩余量和重置时间）。启用 Antigravity 后，限额查询默认开启，可在初始设置或设置中关闭。</li>
+<li><strong>Kimi Code CLI</strong> 和 <strong>ZCode</strong>：显示每次请求的实测 Token 数（输入、缓存、输出，ZCode 还包括推理）以及模型名称和历史记录。两者都不在本地公开限额，因此只显示 Token 数。</li>
+<li>这三个提供方默认关闭，可在初始设置或“设置 &gt; 提供方”中开启。</li>
+</ul>
+<h3>改进</h3>
+<ul>
+<li>Claude 的钥匙串密码对话框不再在每次刷新或每次应用更新后出现。Token Meter 只把访问令牌的副本（不含刷新令牌）保存在自己专用的钥匙串项目中，并仅在 Claude Code 刷新令牌之后重新读取 Claude Code 的项目。关闭 Claude 套餐用量后，该副本会被删除。Token Meter 仍然不会自行刷新令牌。</li>
+<li>小号和中号小组件显示前两个已启用的提供方。</li>
+<li>修复了 Copilot 小组件图标误用 Codex 标志的问题。</li>
+</ul>
+<h3>运行环境</h3>
+<ul>
+<li>macOS 14.0或更高版本</li>
+<li>Apple Silicon / Intel Mac（通用二进制）</li>
+</ul>
+<h3>安装方法</h3>
+<p>从应用菜单选择“Check for Updates…”，或解压<code>TokenMeter-1.4.0.zip</code>，将<code>TokenMeter.app</code>移至<code>/Applications</code>。</p>
+<p>应用已使用Developer ID签名并通过Apple公证。Sparkle使用EdDSA签名验证更新ZIP包。</p>
+<hr>
+<h2>한국어</h2>
+<p>Antigravity CLI, Kimi Code CLI, ZCode를 지원하고, 키체인 암호를 묻는 횟수를 크게 줄였습니다.</p>
+<h3>새 기능</h3>
+<ul>
+<li><strong>Antigravity CLI(<code>agy</code>)</strong>: agy의 로컬 대화 기록에서 모델 호출마다 실측 토큰 수를 표시합니다. 한도 조회를 켜면 <code>agy usage</code>가 보고하는 Gemini 및 Claude·GPT의 5시간 / 주간 한도(사용률, 남은 양, 재설정 시각)도 표시합니다. 한도 조회는 Antigravity를 켜면 기본으로 켜지며, 온보딩이나 설정에서 끌 수 있습니다.</li>
+<li><strong>Kimi Code CLI</strong>와 <strong>ZCode</strong>: 요청별 실측 토큰 수(입력, 캐시, 출력, ZCode는 추론 포함)와 모델 이름, 기록을 표시합니다. 둘 다 한도를 로컬에 공개하지 않으므로 토큰 수만 표시합니다.</li>
+<li>세 제공자 모두 기본값은 꺼짐입니다. 온보딩 또는 설정 &gt; 제공자에서 켤 수 있습니다.</li>
+</ul>
+<h3>개선</h3>
+<ul>
+<li>Claude 키체인 암호 대화상자가 새로 고칠 때마다, 또는 앱을 업데이트할 때마다 다시 나타나지 않습니다. Token Meter는 액세스 토큰 사본만(리프레시 토큰 제외) 자체 키체인 항목에 보관하고, Claude Code가 토큰을 갱신한 뒤에만 Claude Code의 항목을 다시 읽습니다. Claude 플랜 사용량을 끄면 사본이 삭제됩니다. Token Meter는 여전히 토큰을 직접 갱신하지 않습니다.</li>
+<li>소형·중형 위젯은 켜져 있는 제공자 중 앞의 두 개를 표시합니다.</li>
+<li>Copilot 위젯 아이콘에 Codex 로고가 쓰이던 문제를 수정했습니다.</li>
+</ul>
+<h3>작동 환경</h3>
+<ul>
+<li>macOS 14.0 이상</li>
+<li>Apple Silicon / Intel Mac (Universal Binary)</li>
+</ul>
+<h3>설치 방법</h3>
+<p>앱 메뉴에서 “Check for Updates…”를 선택하거나 <code>TokenMeter-1.4.0.zip</code>을 풀고 <code>TokenMeter.app</code>을 <code>/Applications</code>로 이동하세요.</p>
+<p>앱은 Developer ID로 서명되었으며 Apple 공증을 받았습니다. Sparkle은 EdDSA 서명으로 업데이트 ZIP을 검증합니다.</p>
+</div>
+</body>
+</html>

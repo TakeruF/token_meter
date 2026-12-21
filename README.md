@@ -2,7 +2,7 @@
 
 **English** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [한국어](README.ko.md)
 
-A native macOS app for keeping an eye on Claude Code, Codex, and Copilot CLI usage.
+A native macOS app for keeping an eye on Claude Code, Codex, Copilot CLI, Antigravity CLI, Kimi Code CLI, and ZCode usage.
 
 > [!IMPORTANT]
 > **Windows development is frozen.** The Windows source remains in this repository for reference only. There will be no new Windows releases, updates, maintenance, support, Microsoft Store submission, or direct-download distribution. Do not treat the Windows code or its historical documentation as a supported product; Token Meter is currently supported on macOS only.
@@ -35,18 +35,23 @@ Anthropic's OAuth usage endpoint to check Claude plan usage.
 
 Findings from testing against real logs (details in [docs/data-sources.md](docs/data-sources.md)):
 
-| | Claude Code | Codex | Copilot CLI |
-|---|---|---|---|
-| Token usage (input / cache / output) | ✅ | ✅ | ✅ at session end |
-| Reasoning tokens | ❌ not separated | ✅ | ❌ not reported |
-| Model used | ✅ | ✅ | ✅ |
-| History and daily totals | ✅ | ✅ | ✅ |
-| **Tokens in the 5-hour window** | ⚠️ measured (window boundary estimated) | ✅ only when Codex reports a 5h window | ❌ no such concept |
-| **Tokens in the weekly window** | ⚠️ measured (rolling last 7 days) | ✅ the real weekly window | ❌ |
-| **Usage percentage** | ✅ when the OAuth integration is on | ✅ | ❌ not available locally |
-| **Remaining allowance** | ✅ when the OAuth integration is on | ✅ | ❌ |
-| **Window reset time** | ✅ when the OAuth integration is on (local value is an estimate) | ✅ as reported | ❌ |
-| Context window size | ❌ unavailable | ✅ | ❌ |
+| | Claude Code | Codex | Copilot CLI | Antigravity CLI |
+|---|---|---|---|---|
+| Token usage (input / cache / output) | ✅ | ✅ | ✅ at session end | ✅ per model call |
+| Reasoning tokens | ❌ not separated | ✅ | ❌ not reported | ✅ (thinking) |
+| Model used | ✅ | ✅ | ✅ | ✅ |
+| History and daily totals | ✅ | ✅ | ✅ | ✅ |
+| **Tokens in the 5-hour window** | ⚠️ measured (window boundary estimated) | ✅ only when Codex reports a 5h window | ❌ no such concept | ✅ Gemini models, when the quota check is on |
+| **Tokens in the weekly window** | ⚠️ measured (rolling last 7 days) | ✅ the real weekly window | ❌ | ✅ when the quota check is on (otherwise last 7 days) |
+| **Usage percentage** | ✅ when the OAuth integration is on | ✅ | ❌ not available locally | ✅ when the quota check is on |
+| **Remaining allowance** | ✅ when the OAuth integration is on | ✅ | ❌ | ✅ when the quota check is on |
+| **Window reset time** | ✅ when the OAuth integration is on (local value is an estimate) | ✅ as reported | ❌ | ✅ when the quota check is on |
+| Context window size | ❌ unavailable | ✅ | ❌ | ❌ |
+
+Kimi Code CLI and ZCode record measured token counts per model call (input / cache / output, plus
+reasoning for ZCode) and the model used, with history and daily totals. Neither publishes an
+allowance locally, so — as with Copilot CLI — no window, percentage, remaining allowance, or reset
+time is shown.
 
 **Claude Code does not write usage percentage, remaining allowance, or reset time to its local logs.**
 The `claude` CLI has no `usage` subcommand (every command in `--help` was checked), and `/usage` is
@@ -77,6 +82,8 @@ Anthropic's usage response.
 | Claude Code · last 7 days | Rolling 7-day total | None (the weekly start point is unknown) |
 | Codex · 5-hour / weekly window | Tokens consumed inside that window | ✅ as reported by Codex |
 | Copilot CLI · today / history | Per-model token counts finalized at session end | None (no published allowance) |
+| Antigravity CLI · Gemini 5-hour / weekly window | Gemini-model tokens inside that window | ✅ as reported by `agy usage` (quota check on) |
+| Kimi Code CLI / ZCode · today / history | Per-request token counts | None (no published allowance) |
 
 Anthropic states that "the 5-hour session window starts with your first message and lasts 5 hours."
 Claude Code's 5-hour reset time here is **that rule reproduced against local logs**, not a value
@@ -90,6 +97,12 @@ also determined as `resets_at - window_minutes`, which makes the in-window token
 Copilot CLI publishes no allowance locally, so no percentage, remaining allowance, or reset time is
 shown. Token counts come from the per-model cumulative values in the `session.shutdown` event, so
 they **appear once you end a session** (a running session is not counted yet).
+
+Antigravity CLI (`agy`) records the measured usage of every model call in its local conversation
+databases, so token counts appear while a conversation is still running. Its quota lives on
+Google's servers and is not written locally. When you turn on **Settings > Antigravity quota**, the app runs
+`agy usage --json` (at most about every 5 minutes) and shows the Gemini and Claude & GPT 5-hour / weekly
+limits exactly as Google reports them — the same opt-in model as the Claude plan usage check.
 
 Each of these rows can be turned off individually under **Settings > Time windows**.
 
@@ -180,7 +193,7 @@ swift test --package-path TokenMeterCore
 
 What is covered:
 
-- Claude Code / Codex / Copilot CLI parsers (using anonymized fixtures built from real logs)
+- Claude Code / Codex / Copilot CLI / Antigravity CLI / Kimi Code CLI / ZCode parsers (using anonymized fixtures built from real logs)
 - **Time windows** (5-hour block boundaries, hiding expired windows, deriving a reported window's
   start time, not attaching a reset time to rolling windows, and keeping the estimated/reported
   distinction intact across the widget JSON)
@@ -213,10 +226,11 @@ display options, and Claude plan usage checks.
 
 - **Settings > Show providers in** chooses separately for each enabled provider whether it appears
   in the menu bar and popover. Hiding it here keeps collecting usage and does not change the dashboard
-  or widget data. Widgets support Claude Code and Codex.
+  or widget data. Small and medium widgets show the first two enabled providers; the large widget shows all.
 - The menu bar reset countdown follows only the providers shown in the menu bar.
-- New installs use Compact format with the Meter icon hidden. Copilot CLI and Claude OAuth usage
-  checks are off by default; saved preferences are preserved.
+- New installs use Compact format with the Meter icon hidden. Copilot CLI, Antigravity CLI, Kimi Code CLI, ZCode,
+  and the Claude quota check are off by default. The Antigravity quota check is on by default (it runs only
+  once Antigravity is enabled) and can be turned off in onboarding or Settings. Saved preferences are preserved.
 - Codex Pro 100 / 200 / 500 show the weekly account limit in the menu bar and provider card. Plan
   names and quota windows come from Codex logs; the app does not substitute a model-specific short
   window for the weekly account limit.
@@ -249,6 +263,34 @@ that the file exists, nothing more.
 - Token counts are written on `session.shutdown`, so **end one session** for them to appear
 - Copilot does not publish its allowance locally, so no percentage, remaining allowance, or reset
   time is shown
+
+### Connecting Antigravity CLI
+
+- Reads: `~/.gemini/antigravity-cli/conversations/<conversation-id>.db` (SQLite, opened read-only)
+- Install from [antigravity.google](https://antigravity.google) and run `agy` once
+- Works even if `agy` is not on your PATH (only the conversation databases are read)
+- Token counts appear per model call, including in a running conversation
+- Nothing else under `~/.gemini` is opened — including `oauth_creds.json`
+- Quota check (**Settings > Antigravity quota**, on by default, can be turned off): runs `agy usage --json`, cached for
+  5 minutes. agy contacts Google with its own sign-in; Token Meter never reads it. agy is started with a
+  minimal `PATH`, so it launches none of your configured MCP servers
+- The Gemini group's limits lead (menu bar, widget, notifications); the Claude & GPT group is shown
+  beside them and can be hidden with **Show Claude & GPT quotas**
+
+### Connecting Kimi Code CLI
+
+- Reads: `~/.kimi-code/sessions/<workspace>/<session>/agents/<agent>/wire.jsonl` (the `usage.record` lines)
+- Install from [kimi.com/code](https://www.kimi.com/code) and run `kimi` once
+- Works even if `kimi` is not on your PATH (only the session logs are read)
+- Token counts appear per model call, including sub-agents and context compaction
+- Nothing else under `~/.kimi-code` is opened — including `credentials`, `oauth`, and `server.token`
+
+### Connecting ZCode
+
+- Reads: `~/.zcode/cli/db/db.sqlite` (the `model_usage` table; SQLite, opened read-only)
+- Install from [zcode.z.ai](https://zcode.z.ai) and run a task once
+- Token counts appear as each model request finishes; requests still running are skipped
+- Nothing else under `~/.zcode` is opened
 
 ### Adding the widget
 
@@ -292,19 +334,24 @@ corrupt it.
   are parsed
 - What is stored is **token counts, timestamps, model names, usage percentages, and reset times** —
   nothing else
-- Nothing is sent externally other than the Claude OAuth usage lookup and the app update check
-  against GitHub. No analytics, no crash reporting
+- Nothing is sent externally other than the Claude OAuth usage lookup, the app update check against
+  GitHub, and — when enabled — `agy usage`, which agy itself sends to Google. No analytics, no crash reporting
 - File access is limited to `~/.claude/projects`, `~/.codex/sessions`, `~/.copilot/session-state`,
-  and the Keychain item when the optional integration is enabled
+  `~/.gemini/antigravity-cli/conversations`, `~/.kimi-code/sessions`, `~/.zcode/cli/db/db.sqlite`, and the
+  Keychain item when the optional integration is enabled
 - No secrets are written to logs
 - The widget runs sandboxed and can only read the App Group JSON
 
-The main app has App Sandbox disabled. `~/.claude`, `~/.codex`, and `~/.copilot` live outside the
-sandbox container and must be readable. Writes go only to its own Application Support directory and
+The main app has App Sandbox disabled. `~/.claude`, `~/.codex`, `~/.copilot`, `~/.gemini`, `~/.kimi-code`, and `~/.zcode` live
+outside the sandbox container and must be readable. Writes go only to its own Application Support directory and
 the App Group.
 
-Token Meter never writes credentials to the Keychain. It reads the item Claude Code stored, and only
-for the duration of a usage lookup.
+Token Meter reads the item Claude Code stored, and keeps a copy of only its **access token** (with its
+expiry, never the refresh token) in a Keychain item of its own, `com.tokenmeter.app.claude-access-token`.
+Claude Code's item is then opened only when that copy is missing, has expired, or is rejected by
+Anthropic — not on every refresh — so the macOS password dialog no longer returns after each update or
+each one-time **Allow**. The copy is deleted when you turn the Claude usage check off. Token Meter still
+never refreshes the token itself.
 
 ### Keychain / sandbox / distribution constraints
 
@@ -394,8 +441,8 @@ the paths being read, the last update time, and the most recent errors.
 ```
 TokenMeterCore/          Swift package (UI-independent, the tested part)
   Models/                UsageSnapshot, UsageWindow, UsageEvent, TokenWindowUsage, availability, errors
-  Parsing/               ClaudeCodeLogParser, CodexLogParser, CopilotLogParser, incremental JSONL reader
-  Providers/             The UsageProvider protocol, three implementations, Claude OAuth usage lookup
+  Parsing/               ClaudeCodeLogParser, CodexLogParser, CopilotLogParser, AntigravityConversationParser, KimiCodeLogParser, ZCodeUsageParser, incremental JSONL reader
+  Providers/             The UsageProvider protocol, six implementations, Claude OAuth usage lookup
   Persistence/           UsageStore (SQLite), SharedSnapshotStore (App Group)
   Aggregation/           Daily and per-model aggregation
   Monitoring/            FSEvents directory watching
@@ -425,8 +472,12 @@ anonymized fixtures.
 - Copilot CLI finalizes token counts only at session end, so running sessions are not reflected.
   Because it publishes no allowance locally, percentage, remaining allowance, and reset time cannot
   be shown either
-- The widget shows only Claude Code and Codex; Copilot CLI appears only in the main app (menu bar
-  and dashboard)
+- Antigravity CLI's quota needs the optional `agy usage` check, which takes a few seconds per run.
+  Token counts cover this Mac's `agy` only (not the Antigravity IDE), while the quota is account-wide
+- Kimi Code CLI and ZCode publish no allowance locally, so only token counts are shown. ZCode's
+  token counts cover its CLI database (`~/.zcode/cli`)
+- Small and medium widgets have room for two providers (the first two enabled); the large widget
+  shows every enabled provider
 - The first launch reads all logs and takes a few seconds (measured: about 4 seconds for ~680 MB of
   logs). Subsequent launches read only the delta
 - macOS hides the menu bar item when there is no room (see troubleshooting above)

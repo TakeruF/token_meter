@@ -53,6 +53,8 @@ struct ProviderCard: View {
                 claudeQuotaSection
             } else if providerID == .codex {
                 codexQuotaSection
+            } else if providerID == .antigravityCli {
+                antigravityQuotaSection
             } else if let window, let remaining = window.remainingRatio {
                 quotaSection(window: window, remaining: remaining)
             } else {
@@ -241,6 +243,76 @@ struct ProviderCard: View {
                 if let claudeBlocker {
                     ClaudeConnectButton(blocker: claudeBlocker, onCompleted: onRefresh)
                 }
+            }
+        }
+    }
+
+    /// Antigravity's quota is opt-in like Claude's: it comes from `agy usage`, which
+    /// asks Google, so the card says plainly when it is off rather than showing 0%.
+    @ViewBuilder
+    private var antigravityQuotaSection: some View {
+        if snapshot?.quotaIntegrationEnabled != true {
+            Label {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Antigravity quota is off").font(.callout.weight(.medium))
+                    Text("Enable it in Settings to read your Antigravity limits with agy usage.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } icon: {
+                Image(systemName: "gauge.with.dots.needle.0percent")
+            }
+        } else if snapshot?.hasQuotaInformation == true {
+            VStack(alignment: .leading, spacing: 7) {
+                if let short = snapshot?.shortWindow {
+                    QuotaWindowRow(title: "Gemini 5-hour", window: short)
+                }
+                if let weekly = snapshot?.weeklyWindow {
+                    QuotaWindowRow(title: "Gemini weekly", window: weekly)
+                }
+                if settings.showAntigravityPartnerQuota, let short = snapshot?.partnerModelsShortWindow {
+                    QuotaWindowRow(title: "Claude & GPT 5-hour", window: short)
+                }
+                if settings.showAntigravityPartnerQuota, let weekly = snapshot?.partnerModelsWeeklyWindow {
+                    QuotaWindowRow(title: "Claude & GPT weekly", window: weekly)
+                }
+
+                HStack(spacing: 4) {
+                    if snapshot?.quotaIsCached == true {
+                        Label(
+                            AppLocalization.string(snapshot?.quotaErrorMessage == nil ? "Cached" : "Last successful value"),
+                            systemImage: snapshot?.quotaErrorMessage == nil ? "clock" : "clock.badge.exclamationmark"
+                        )
+                    } else {
+                        Label("agy usage", systemImage: "terminal")
+                    }
+                    Spacer()
+                    if let updated = snapshot?.quotaUpdatedAt {
+                        Text(AppLocalization.format("Updated %@", AppLocalization.relativeTime(updated)))
+                    }
+                }
+                .font(.caption2)
+                .foregroundStyle(
+                    snapshot?.quotaErrorMessage != nil
+                        ? AnyShapeStyle(.orange)
+                        : AnyShapeStyle(.tertiary)
+                )
+            }
+        } else {
+            Label {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Unavailable").font(.callout.weight(.medium))
+                    Text(AppLocalization.string(
+                        snapshot?.quotaErrorMessage ?? "Antigravity quota has not been loaded yet."
+                    ))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } icon: {
+                Image(systemName: "exclamationmark.triangle")
+                    .foregroundStyle(.orange)
             }
         }
     }

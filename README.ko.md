@@ -2,7 +2,7 @@
 
 [English](README.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · **한국어**
 
-Claude Code, Codex, Copilot CLI 사용량을 확인하는 macOS 네이티브 앱.
+Claude Code, Codex, Copilot CLI, Antigravity CLI, Kimi Code CLI, ZCode 사용량을 확인하는 macOS 네이티브 앱.
 
 > [!IMPORTANT]
 > **Windows 버전 개발은 동결되었습니다.** Windows 소스는 참고용으로만 이 저장소에 남아 있습니다. 새 릴리스, 업데이트, 유지보수, 지원, Microsoft Store 제출 및 직접 배포는 하지 않습니다. Windows 코드와 과거 문서를 지원되는 제품으로 받아들이지 마세요. 현재 Token Meter는 macOS만 지원합니다.
@@ -35,18 +35,22 @@ Anthropic의 OAuth 사용량 엔드포인트와 통신합니다.
 
 실제 로그를 조사한 결과입니다(자세한 내용은 [docs/data-sources.md](docs/data-sources.md)):
 
-| | Claude Code | Codex | Copilot CLI |
-|---|---|---|---|
-| 토큰 사용량(입력 / 캐시 / 출력) | ✅ | ✅ | ✅ 세션 종료 시 |
-| 추론 토큰 | ❌ 분리되지 않음 | ✅ | ❌ 보고되지 않음 |
-| 사용 모델 | ✅ | ✅ | ✅ |
-| 기록·일별 집계 | ✅ | ✅ | ✅ |
-| **5시간 한도의 토큰 수** | ⚠️ 실측(한도 구간은 추정) | ✅ Codex가 5시간 한도를 보고한 경우에만 | ❌ 한도 개념이 없음 |
-| **주간 한도의 토큰 수** | ⚠️ 실측(최근 7일 롤링) | ✅ 실제 주간 한도 | ❌ |
-| **사용률(%)** | ✅ OAuth 연동 활성화 시 | ✅ | ❌ 로컬에 없음 |
-| **남은 사용 가능량** | ✅ OAuth 연동 활성화 시 | ✅ | ❌ |
-| **한도 초기화 시각** | ✅ OAuth 연동 활성화 시(로컬 값은 추정) | ✅ 보고값 | ❌ |
-| 컨텍스트 창 크기 | ❌ 가져올 수 없음 | ✅ | ❌ |
+| | Claude Code | Codex | Copilot CLI | Antigravity CLI |
+|---|---|---|---|---|
+| 토큰 사용량(입력 / 캐시 / 출력) | ✅ | ✅ | ✅ 세션 종료 시 | ✅ 모델 호출마다 |
+| 추론 토큰 | ❌ 분리되지 않음 | ✅ | ❌ 보고되지 않음 | ✅ (thinking) |
+| 사용 모델 | ✅ | ✅ | ✅ | ✅ |
+| 기록·일별 집계 | ✅ | ✅ | ✅ | ✅ |
+| **5시간 한도의 토큰 수** | ⚠️ 실측(한도 구간은 추정) | ✅ Codex가 5시간 한도를 보고한 경우에만 | ❌ 한도 개념이 없음 | ✅ 한도 조회를 켠 경우(Gemini 모델) |
+| **주간 한도의 토큰 수** | ⚠️ 실측(최근 7일 롤링) | ✅ 실제 주간 한도 | ❌ | ✅ 한도 조회를 켠 경우(끄면 최근 7일) |
+| **사용률(%)** | ✅ OAuth 연동 활성화 시 | ✅ | ❌ 로컬에 없음 | ✅ 한도 조회를 켠 경우 |
+| **남은 사용 가능량** | ✅ OAuth 연동 활성화 시 | ✅ | ❌ | ✅ 한도 조회를 켠 경우 |
+| **한도 초기화 시각** | ✅ OAuth 연동 활성화 시(로컬 값은 추정) | ✅ 보고값 | ❌ | ✅ 한도 조회를 켠 경우 |
+| 컨텍스트 창 크기 | ❌ 가져올 수 없음 | ✅ | ❌ | ❌ |
+
+Kimi Code CLI와 ZCode는 모델 호출마다 실측 토큰 수(입력 / 캐시 / 출력, ZCode는 추론 포함)와 사용 모델을
+기록하므로 기록과 일별 합계를 표시할 수 있습니다. 둘 다 한도를 로컬에 공개하지 않으므로 Copilot CLI와
+마찬가지로 한도 창, 사용률, 남은 양, 재설정 시각은 표시하지 않습니다.
 
 **Claude Code는 사용률·잔여량·초기화 시각을 로컬 로그에 기록하지 않습니다.**
 `claude` CLI에 `usage` 서브커맨드는 존재하지 않으며(`--help`의 모든 커맨드를 확인),
@@ -75,6 +79,8 @@ Anthropic은 **요금제별 토큰 상한을 공개하지 않습니다.**
 | Claude Code · 최근 7일 | 7일 롤링 합계 | 없음(주간 기준점을 알 수 없음) |
 | Codex · 5시간 / 주간 한도 | 해당 한도 안에서 소비한 토큰 수 | ✅ Codex의 보고값 |
 | Copilot CLI · 오늘 / 기록 | 세션 종료 시 확정된 모델별 토큰 수 | 없음(한도를 공개하지 않음) |
+| Antigravity CLI · Gemini 5시간 / 주간 한도 | 그 한도 안의 Gemini 모델 토큰 수 | ✅ `agy usage` 보고값(한도 조회를 켠 경우) |
+| Kimi Code CLI / ZCode · 오늘 / 기록 | 요청별 토큰 수 | 없음(한도가 공개되지 않음) |
 
 Anthropic은 "5시간 세션 한도는 첫 메시지에서 시작해 5시간 지속된다"고 설명합니다.
 여기서 Claude Code의 5시간 초기화 시각은 **그 규칙을 로컬 로그에 적용해 재현한 값**이며,
@@ -88,6 +94,11 @@ Codex는 `rate_limits`(`used_percent` / `resets_at` / `window_minutes`)를 로�
 Copilot CLI는 한도를 로컬에 기록하지 않으므로 비율·잔여량·초기화 시각을 모두 표시하지 않습니다.
 토큰 수는 `session.shutdown` 이벤트의 모델별 누적값에서 구하므로 **세션을 종료한 시점에 반영됩니다**
 (실행 중인 세션은 아직 집계되지 않습니다).
+
+Antigravity CLI(`agy`)는 모델 호출마다 실측 사용량을 로컬 대화 데이터베이스에 기록하므로 대화가 실행 중이어도
+토큰 수가 반영됩니다. 한도는 Google 서버에만 있고 로컬에 기록되지 않습니다. **설정 > Antigravity 한도**를 켜면
+`agy usage --json`을 실행해(최소 약 5분 간격) Gemini와 Claude·GPT의 5시간·주간 한도를 Google 보고값 그대로 표시합니다.
+Claude 플랜 사용량과 같은 옵트인 방식입니다.
 
 이 표시들은 **설정 > Time windows**에서 개별적으로 끌 수 있습니다.
 
@@ -176,7 +187,7 @@ swift test --package-path TokenMeterCore
 
 커버하는 내용:
 
-- Claude Code / Codex / Copilot CLI 파서(실제 로그로 만든 익명화 fixture 사용)
+- Claude Code / Codex / Copilot CLI / Antigravity CLI / Kimi Code CLI / ZCode 파서(실제 로그로 만든 익명화 fixture 사용)
 - **시간 한도**(5시간 블록의 구분, 만료된 한도는 표시하지 않음, 보고된 한도의 시작 시각 산출,
   롤링 한도에 초기화 시각을 붙이지 않음, 추정/보고 구분이 위젯 JSON을 거쳐도 사라지지 않음)
 - **중복 제거**(Claude Code의 동일 메시지 중복, Codex의 동일 값 이벤트)
@@ -206,10 +217,11 @@ Windows 버전의 테스트는 `Windows/` 아래에 참고용으로 보관하며
 
 - **설정 > 표시 위치**에서 활성화된 각 제공자를 메뉴 막대와 팝오버에 표시할지 따로 선택할 수 있습니다.
   여기서 숨겨도 사용량 수집은 계속되며 대시보드와 위젯 데이터에는 영향을 주지 않습니다.
-  위젯은 Claude Code와 Codex를 지원합니다.
+  소·중 위젯은 활성화된 제공자 중 앞의 두 개를, 대 위젯은 모두를 표시합니다.
 - 메뉴 막대의 초기화 카운트다운은 메뉴 막대에 표시된 제공자만 대상으로 합니다.
-- 처음 설치하면 컴팩트 표시를 사용하고 Meter 아이콘을 숨깁니다. Copilot CLI와 Claude OAuth 사용량
-  조회는 기본적으로 꺼져 있으며, 저장된 설정은 유지됩니다.
+- 처음 설치하면 컴팩트 표시를 사용하고 Meter 아이콘을 숨깁니다. Copilot CLI, Antigravity CLI, Kimi Code CLI, ZCode,
+  Claude 한도 조회는 기본적으로 꺼져 있습니다. Antigravity 한도 조회는 기본값이 켜짐이며(Antigravity를 켠 경우에만
+  실행), 온보딩이나 설정에서 끌 수 있습니다. 저장된 설정은 유지됩니다.
 - Codex Pro 100 / 200 / 500은 메뉴 막대와 제공자 카드에 주간 계정 한도를 표시합니다. 요금제 이름과
   한도 기간은 Codex 로그에서 가져오며, 모델별 단기 한도로 주간 계정 한도를 대체하지 않습니다.
 
@@ -239,6 +251,34 @@ Windows 버전의 테스트는 `Windows/` 아래에 참고용으로 보관하며
 - `copilot` CLI가 PATH에 없어도 동작합니다(세션 로그만 읽기 때문)
 - 토큰 수는 `session.shutdown`에 기록되므로 **세션을 한 번 종료**하면 표시됩니다
 - Copilot은 한도를 로컬에 공개하지 않으므로 사용률·잔여량·초기화 시각을 표시하지 않습니다
+
+### Antigravity CLI 연결
+
+- 읽는 위치: `~/.gemini/antigravity-cli/conversations/<대화 ID>.db`(SQLite, 읽기 전용으로 엶)
+- [antigravity.google](https://antigravity.google)에서 설치하고 `agy`를 한 번 실행하세요
+- `agy`가 PATH에 없어도 동작합니다(대화 데이터베이스만 읽기 때문)
+- 토큰 수는 모델 호출마다 반영되며 실행 중인 대화도 포함합니다
+- `~/.gemini` 아래의 다른 파일(`oauth_creds.json` 포함)은 열지 않습니다
+- 한도 조회(**설정 > Antigravity 한도**, 기본값 켜짐, 끌 수 있음): `agy usage --json`을 실행하고 5분간 캐시합니다.
+  Google 조회는 agy가 자체 로그인으로 하며 Token Meter는 그 정보를 읽지 않습니다. agy는 최소한의 `PATH`로
+  실행되므로 설정된 MCP 서버는 시작되지 않습니다
+- 메뉴 막대·위젯·알림은 Gemini 한도를 기준으로 합니다. Claude·GPT 한도는 나란히 표시되며
+  **Claude·GPT 한도 표시**로 숨길 수 있습니다
+
+### Kimi Code CLI 연결
+
+- 읽는 위치: `~/.kimi-code/sessions/<workspace>/<session>/agents/<agent>/wire.jsonl`(`usage.record` 줄)
+- [kimi.com/code](https://www.kimi.com/code)에서 설치하고 `kimi`를 한 번 실행하세요
+- `kimi`가 PATH에 없어도 동작합니다(세션 로그만 읽음)
+- 토큰 수는 모델 호출마다 반영됩니다(하위 에이전트와 컨텍스트 압축 포함)
+- `~/.kimi-code` 안의 다른 파일(`credentials`, `oauth`, `server.token` 포함)은 열지 않습니다
+
+### ZCode 연결
+
+- 읽는 위치: `~/.zcode/cli/db/db.sqlite`(`model_usage` 테이블, SQLite를 읽기 전용으로 엶)
+- [zcode.z.ai](https://zcode.z.ai)에서 설치하고 작업을 한 번 실행하세요
+- 토큰 수는 모델 요청이 끝날 때마다 반영됩니다(실행 중인 요청은 세지 않음)
+- `~/.zcode` 안의 다른 파일은 열지 않습니다
 
 ### 위젯 추가
 
@@ -278,18 +318,22 @@ Windows 버전의 테스트는 `Windows/` 아래에 참고용으로 보관하며
 - **프롬프트 본문·응답 본문을 저장하지 않습니다.** 파싱 대상은 `usage` / `token_count`에
   해당하는 필드뿐입니다
 - 저장하는 것은 **토큰 수·일시·모델명·사용률·초기화 시각**뿐입니다
-- Claude OAuth 사용량 조회와 GitHub에 대한 앱 업데이트 확인 외에는 외부 전송을 하지 않습니다.
+- Claude OAuth 사용량 조회, GitHub에 대한 앱 업데이트 확인, 켠 경우의 `agy usage`(agy 자체가 Google로 전송) 외에는 외부 전송을 하지 않습니다.
   애널리틱스·크래시 리포트를 사용하지 않습니다
 - 파일 접근은 `~/.claude/projects`, `~/.codex/sessions`, `~/.copilot/session-state`,
+  `~/.gemini/antigravity-cli/conversations`, `~/.kimi-code/sessions`, `~/.zcode/cli/db/db.sqlite`,
   그리고 선택적 연동 시의 키체인 항목뿐입니다
 - 로그에 비밀 정보를 출력하지 않습니다
 - 위젯은 샌드박스 안에서 동작하며 App Group의 JSON만 읽을 수 있습니다
 
-본체 앱은 App Sandbox를 비활성화했습니다. `~/.claude`, `~/.codex`, `~/.copilot`은 샌드박스
+본체 앱은 App Sandbox를 비활성화했습니다. `~/.claude`, `~/.codex`, `~/.copilot`, `~/.gemini`, `~/.kimi-code`, `~/.zcode`는 샌드박스
 컨테이너 밖에 있고 읽기가 필요하기 때문입니다. 쓰기는 자신의 Application Support와 App Group에만 합니다.
 
-Token Meter 자체는 키체인에 자격 증명을 기록하지 않습니다. Claude Code가 저장한 항목을
-사용량 조회 중에만 읽습니다.
+Token Meter는 Claude Code가 저장한 항목을 읽고, 그중 **액세스 토큰**만(만료 시각 포함, 리프레시 토큰 제외)
+자체 키체인 항목 `com.tokenmeter.app.claude-access-token`에 보관합니다. Claude Code의 항목은 이 사본이 없거나
+만료되었거나 Anthropic이 거부했을 때만 열고, 새로 고칠 때마다 열지 않습니다. 따라서 앱 업데이트나 한 번만
+허용할 때마다 macOS 암호 입력을 다시 요구하지 않습니다. Claude 사용량 확인을 끄면 사본을 삭제합니다.
+Token Meter는 여전히 토큰을 직접 갱신하지 않습니다.
 
 ### 키체인 / 샌드박스 / 배포상의 제약
 
@@ -375,8 +419,8 @@ Xcode에서 개발 팀을 설정하고 다시 빌드하세요.
 ```
 TokenMeterCore/          Swift Package(UI 비의존, 테스트 대상)
   Models/                UsageSnapshot, UsageWindow, UsageEvent, TokenWindowUsage, 가용성·오류
-  Parsing/               ClaudeCodeLogParser, CodexLogParser, CopilotLogParser, 증분 JSONL 리더
-  Providers/             UsageProvider 프로토콜과 3개 구현 + Claude OAuth 사용량 조회
+  Parsing/               ClaudeCodeLogParser, CodexLogParser, CopilotLogParser, AntigravityConversationParser, KimiCodeLogParser, ZCodeUsageParser, 증분 JSONL 리더
+  Providers/             UsageProvider 프로토콜과 6개 구현 + Claude OAuth 사용량 조회
   Persistence/           UsageStore(SQLite), SharedSnapshotStore(App Group)
   Aggregation/           일별 집계·모델별 집계
   Monitoring/            FSEvents 디렉터리 감시
@@ -403,8 +447,11 @@ Windows 버전은 macOS 버전의 소스에 의존하지 않고 익명화 fixtur
 - Codex의 5시간 한도는 Codex가 `rate_limits`에 포함한 세션에서만 표시됩니다
 - Copilot CLI는 세션 종료 시에만 토큰 수를 확정하므로 실행 중인 세션은 반영되지 않습니다.
   한도를 로컬에 공개하지 않으므로 사용률·잔여량·초기화 시각도 표시할 수 없습니다
-- 위젯이 표시하는 것은 Claude Code와 Codex뿐이며, Copilot CLI는 본체 앱 쪽(메뉴 막대·
-  대시보드)에만 표시됩니다
+- Antigravity CLI의 한도는 선택적 `agy usage` 조회가 필요하며 한 번에 몇 초 걸립니다.
+  토큰 수는 이 Mac의 `agy`만 포함하지만(Antigravity IDE 제외) 한도는 계정 전체 값입니다
+- Kimi Code CLI와 ZCode는 한도를 로컬에 공개하지 않으므로 토큰 수만 표시합니다. ZCode의 토큰 수는
+  CLI 데이터베이스(`~/.zcode/cli`)만 대상입니다
+- 소·중 위젯에는 두 제공자(활성화된 앞의 두 개)만 들어가며, 대 위젯은 활성화된 모든 제공자를 표시합니다
 - 첫 실행에서는 모든 로그를 읽으므로 몇 초 걸립니다(실측: 약 4초 / 로그 약 680MB).
   두 번째부터는 증분만 읽습니다
 - 메뉴 막대에 공간이 없으면 macOS가 항목을 숨깁니다(위 문제 해결 참조)

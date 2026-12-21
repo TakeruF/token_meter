@@ -63,6 +63,7 @@ final class UsageMonitor {
     private var store: UsageStore?
     private var providers: [UsageProviderID: any UsageProvider] = [:]
     private var claudeProvider: ClaudeCodeUsageProvider?
+    private var antigravityProvider: AntigravityUsageProvider?
     private let snapshotStore = SharedSnapshotStore(appGroupID: TokenMeterPaths.appGroupID)
     private let aggregator = UsageAggregator()
     private let notifications = NotificationManager()
@@ -104,10 +105,15 @@ final class UsageMonitor {
             self.store = store
             let claudeProvider = ClaudeCodeUsageProvider(store: store)
             self.claudeProvider = claudeProvider
+            let antigravityProvider = AntigravityUsageProvider(store: store)
+            self.antigravityProvider = antigravityProvider
             self.providers = [
                 .claudeCode: claudeProvider,
                 .codex: CodexUsageProvider(store: store),
                 .copilotCli: CopilotUsageProvider(store: store),
+                .antigravityCli: antigravityProvider,
+                .kimiCode: KimiCodeUsageProvider(store: store),
+                .zcode: ZCodeUsageProvider(store: store),
             ]
         } catch {
             fatalError = AppLocalization.format(
@@ -313,13 +319,16 @@ final class UsageMonitor {
                 sonnetWeeklyQuota: state.snapshot?.sonnetWeeklyWindow,
                 quotaUpdatedAt: state.snapshot?.quotaUpdatedAt,
                 quotaIsCached: state.snapshot?.quotaIsCached,
-                quotaErrorMessage: state.snapshot?.quotaError?.errorDescription
+                quotaErrorMessage: state.snapshot?.quotaErrorDescription
             )
 
             switch id {
             case .claudeCode: snapshot.claudeCode = provider
             case .codex: snapshot.codex = provider
             case .copilotCli: snapshot.copilotCli = provider
+            case .antigravityCli: snapshot.antigravityCli = provider
+            case .kimiCode: snapshot.kimiCode = provider
+            case .zcode: snapshot.zcode = provider
             }
         }
 
@@ -364,6 +373,9 @@ final class UsageMonitor {
     private func updateProviderConfiguration() async {
         await claudeProvider?.setOAuthUsageEnabled(
             settings.showClaudeCode && settings.claudeOAuthUsageEnabled
+        )
+        await antigravityProvider?.setQuotaEnabled(
+            settings.showAntigravityCli && settings.antigravityQuotaEnabled
         )
         guard isMonitoring else { return }
 

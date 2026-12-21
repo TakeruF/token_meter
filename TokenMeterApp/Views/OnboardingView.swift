@@ -164,7 +164,7 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Toggle("Show Claude plan usage", isOn: $settings.claudeOAuthUsageEnabled)
                         .toggleStyle(.switch)
-                    Text("Optional. Token Meter reads Claude Code's Keychain sign-in only to request usage from Anthropic. The credential is never saved or logged.")
+                    Text("Optional. Token Meter reads Claude Code's Keychain sign-in only to request usage from Anthropic. It keeps just the access token in its own Keychain item, so macOS asks less often, and never logs it.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -188,6 +188,43 @@ struct OnboardingView: View {
                 }
                 .toggleStyle(.switch)
                 Text("Also track GitHub Copilot CLI. Token counts only, and its models overlap Claude Code. Off by default — turn it on if you use Copilot in the terminal.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Divider()
+
+                Toggle(isOn: $settings.showAntigravityCli) {
+                    ProviderLabel(providerID: .antigravityCli, font: .body, iconSize: 15)
+                }
+                .toggleStyle(.switch)
+                Text("Also track Antigravity CLI (agy). Off by default — turn it on if you use agy in the terminal.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if settings.showAntigravityCli {
+                    Toggle("Show Antigravity quota", isOn: $settings.antigravityQuotaEnabled)
+                        .toggleStyle(.switch)
+                        .padding(.leading, 20)
+                    Text("On by default — turn it off if you'd rather not. Token Meter runs agy usage, which asks Google for your 5-hour and weekly limits. agy's sign-in is never read by Token Meter.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 20)
+                }
+
+                Divider()
+
+                Toggle(isOn: $settings.showKimiCode) {
+                    ProviderLabel(providerID: .kimiCode, font: .body, iconSize: 15)
+                }
+                .toggleStyle(.switch)
+                Toggle(isOn: $settings.showZCode) {
+                    ProviderLabel(providerID: .zcode, font: .body, iconSize: 15)
+                }
+                .toggleStyle(.switch)
+                Text("Also track Kimi Code CLI or ZCode. Token counts only. Off by default — turn them on if you use those tools.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -368,6 +405,7 @@ struct OnboardingView: View {
 
     private var hasSelectedProvider: Bool {
         settings.showClaudeCode || settings.showCodex || settings.showCopilotCli
+            || settings.showAntigravityCli || settings.showKimiCode || settings.showZCode
     }
 
     private var selectedProviderNames: String {
@@ -577,6 +615,18 @@ private struct ConnectionStatusCard: View {
             return "Install GitHub Copilot CLI and run it once. Token Meter needs no CLI on your PATH — it only reads the session logs."
         case (.copilotCli, .noData):
             return "Copilot CLI is present but hasn't written a session log yet. Run a session and end it, then Re-check."
+        case (.antigravityCli, .notInstalled):
+            return "Install Antigravity CLI and run agy once. Token Meter needs no CLI on your PATH — it only reads the conversation history."
+        case (.antigravityCli, .noData):
+            return "Antigravity CLI is present but hasn't saved a conversation yet. Run agy once, then Re-check."
+        case (.kimiCode, .notInstalled):
+            return "Install Kimi Code CLI and run it once. Token Meter needs no CLI on your PATH — it only reads the session logs."
+        case (.kimiCode, .noData):
+            return "Kimi Code CLI is present but hasn't written a session log yet. Run kimi once, then Re-check."
+        case (.zcode, .notInstalled):
+            return "Install ZCode and run it once. Token Meter only reads its usage database."
+        case (.zcode, .noData):
+            return "ZCode is present but hasn't recorded any usage yet. Run a task in ZCode, then Re-check."
         case (_, .permissionDenied):
             return "macOS is blocking access. Grant Token Meter access in System Settings > Privacy & Security, then Re-check."
         default:
@@ -599,6 +649,9 @@ private struct ConnectionStatusCard: View {
         case .codex: return URL(string: "https://github.com/openai/codex")
         case .claudeCode: return URL(string: "https://claude.com/claude-code")
         case .copilotCli: return URL(string: "https://github.com/github/copilot-cli")
+        case .antigravityCli: return URL(string: "https://antigravity.google")
+        case .kimiCode: return URL(string: "https://www.kimi.com/code")
+        case .zcode: return URL(string: "https://zcode.z.ai")
         }
     }
 

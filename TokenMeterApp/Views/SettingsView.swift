@@ -57,6 +57,22 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                Toggle(isOn: $settings.showAntigravityCli) {
+                    ProviderLabel(providerID: .antigravityCli, font: .body, iconSize: 15)
+                }
+                Toggle("Show Claude & GPT quotas", isOn: $settings.showAntigravityPartnerQuota)
+                    .padding(.leading, 28)
+                    .disabled(!settings.showAntigravityCli || !settings.antigravityQuotaEnabled)
+                Toggle(isOn: $settings.showKimiCode) {
+                    ProviderLabel(providerID: .kimiCode, font: .body, iconSize: 15)
+                }
+                Toggle(isOn: $settings.showZCode) {
+                    ProviderLabel(providerID: .zcode, font: .body, iconSize: 15)
+                }
+                Text("Kimi Code CLI and ZCode count tokens only — enable them if you use those tools.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Section {
@@ -134,7 +150,7 @@ struct SettingsView: View {
                     .disabled(!canEdit(.menuBar))
 
                     Label(
-                        "This selection applies to Claude Code and Codex. Codex Pro 100 / 200 / 500 always show their weekly limit because they have no account-wide 5-hour limit.",
+                        "This selection applies to Claude Code, Codex, and Antigravity (its Gemini limits). Codex Pro 100 / 200 / 500 always show their weekly limit because they have no account-wide 5-hour limit.",
                         systemImage: "info.circle"
                     )
                     .font(.caption)
@@ -159,7 +175,7 @@ struct SettingsView: View {
             Section("Claude plan usage") {
                 Toggle("Use Claude Code sign-in for usage checks", isOn: $settings.claudeOAuthUsageEnabled)
                 Label(
-                    "When enabled, Token Meter reads Claude Code-credentials from macOS Keychain and sends the access token only to api.anthropic.com/api/oauth/usage. The token is never stored, logged, or included in the widget snapshot.",
+                    "When enabled, Token Meter reads Claude Code-credentials from macOS Keychain and sends the access token only to api.anthropic.com/api/oauth/usage. A copy of the access token is kept only in Token Meter's own Keychain item, so macOS asks less often. It is never logged or included in the widget snapshot, and is deleted when you turn this off.",
                     systemImage: "lock.shield"
                 )
                 .font(.caption)
@@ -181,6 +197,22 @@ struct SettingsView: View {
                 }
             }
             .disabled(!settings.showClaudeCode)
+
+            Section("Antigravity quota") {
+                Toggle("Use agy to check the Antigravity quota", isOn: $settings.antigravityQuotaEnabled)
+                Label(
+                    "When enabled, Token Meter runs agy usage about every 5 minutes. agy asks Google for your 5-hour and weekly limits with its own sign-in; Token Meter never reads that sign-in.",
+                    systemImage: "lock.shield"
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                Text("Token counts come from the local conversation history either way. Turn this off at any time to stop running agy.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .disabled(!settings.showAntigravityCli)
 
             Section("Time windows") {
                 Toggle("Show the 5-hour window", isOn: $settings.showFiveHourWindow)

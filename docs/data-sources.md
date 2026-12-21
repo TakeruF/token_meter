@@ -21,6 +21,7 @@ Windows版に関する記述は開発凍結時点の参考資料です。現在�
   取得できる枠はアカウントによって異なり、レスポンスにない利用枠やプラン名は補完しない。
 - [Copilot CLI](https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-cli)も対応するが、
   本アプリが読むセッションログから契約プランを判定する処理はない。トークン数からプラン名や残額を推定しない。
+- Antigravity CLIも同様に、会話DBから契約プランや残量は判定しない（2.3参照）。
 
 この確認でOAuthの仕様保証や全アカウントでの取得を検証したわけではない。Claudeのプランバッジも、
 現在の使用量レスポンスから契約名を取得していないため表示しない。
@@ -251,6 +252,73 @@ Anthropicの使用量レスポンスを別ソースとして表示する。ロ�
 
 shutdownの値はセッション・モデル単位の累積値なので、前回値との差分だけをイベントとして保存する。カウンターが減少した場合は再起動とみなし、現在値を全量として扱う。`cacheReadTokens`は`inputTokens`に含まれるため、実作業量は`totalTokens - cachedInputTokens`で求め、二重計上しない。
 
+## 2.3 Antigravity CLI (`agy`) — 会話SQLite + `agy usage` 【採用・デフォルトOFF】
+
+2026-12-21に`agy` 1.6.1の実データ（23会話・116回のモデル呼び出し）で確認した。
+
+| 項目 | 内容 |
+|---|---|
+| パス | `~/.gemini/antigravity-cli/conversations/<conversationId>.db`（会話ごとのSQLite） |
+| 対象 | `steps.metadata`（protobuf）のフィールド9 = モデル呼び出し1回分の使用量 |
+| 取得値 | 1: モデルenum、2: 入力（キャッシュ分を除く）、3: 出力（thinking + 応答）、4: キャッシュ書き込み、5: キャッシュ読み取り、9: thinking、10: 応答 |
+| 日時 | `steps.metadata`のフィールド8（完了時刻）、無ければフィールド1（作成時刻） |
+| モデル名 | 同じDBの`gen_metadata.data`フィールド1の3（enum）→21（表示名、例「Gemini Neon (High)」） |
+| 利用率・リセット時刻 | ローカルには無い。利用枠照会を有効にした場合のみ`agy usage --json`から取得（下記） |
+
+- 値はAPIレスポンスの実測値で、推定ではない。`gen_metadata`側の使用量と1対1で一致することを確認した。
+- 4つの値は互いに排他（入力はキャッシュ読み取りを含まない）なので、`totalTokens`はその合計。thinkingは出力に含まれるため`reasoningTokens`は内訳として扱う。
+- イベントIDは`agy|<conversationId>|<steps.idx>`。メッセージIDは欠けている行があるため使わない。
+- 生成中（status 1/2）のステップは確定値でない可能性があるため取り込まず、その会話は次回もう一度読む。
+- agyが開いていない会話DBには`-wal`/`-shm`が無く、読み取り専用接続では`-shm`を作れずに開けない。その場合は`immutable=1`で開き、agyのディレクトリには何も書き込まない。`-wal`がある場合は通常の読み取り専用接続。
+- 変化検知は`.db`と`-wal`の新しい方の更新時刻。書き込み中はWALだけが更新されるため。
+- `~/.gemini`配下の`oauth_creds.json`などそれ以外のファイルは開かない。
+
+### 利用枠: `agy usage --json`（デフォルトON・オフにできる）
+
+`agy usage --json`は`command.data.groups[].buckets[]`に、モデルグループ（「Gemini Models」「Claude and GPT models」）ごとの`window`（`5h` / `weekly`）、`remaining_fraction`、`reset_time`を返す。未使用の枠は`reset_time`を持たない。
+
+- ローカルには値が無く、agyが自身のサインインでGoogleへ問い合わせる。Antigravityを有効にした場合はデフォルトでオンで、オンボーディングと設定「Antigravityの利用枠」でオフにできる（ユーザー判断、2026-12-21）。Token Meter は agy のサインイン情報（`oauth_creds.json`）を読まない。
+- 1回あたり約5秒。5分キャッシュし、手動更新でも30秒以内の再実行はしない。キャッシュ中の枠がリセット時刻を過ぎたら次の更新で取り直す。失敗時は最後の成功値を表示する。
+- 実行時の環境変数は`HOME`等と`PATH=/usr/bin:/bin:/usr/sbin:/sbin`だけにする。通常の`PATH`だとユーザー設定のMCPサーバー（`node`）が毎回起動され約20秒残るが、最小`PATH`では起動されず、`agy usage`自体は成功することを確認した（2026-12-21）。
+- 出力はパイプではなく一時ファイルへ書かせ、30秒でタイムアウトする。
+- Gemini グループを`shortWindow`/`weeklyWindow`（メニューバー・ウィジェット・通知の基準）に、もう一方を`partnerModels*Window`に割り当てる。枠内トークン数は、報告された`reset_time - 枠の長さ`以降の Gemini モデル（モデル名が Claude / GPT で始まらないもの）のイベントで数える。
+
+## 2.4 Kimi Code CLI — エージェント wire JSONL 【採用・デフォルトOFF】
+
+2026-12-21にKimi Code CLI 0.31.1の実データ（87トランスクリプト・1154レコード）で確認した。
+
+| 項目 | 内容 |
+|---|---|
+| パス | `~/.kimi-code/sessions/<workspace>/<session>/agents/<agent>/wire.jsonl`（エージェントごと） |
+| 対象 | `"type":"usage.record"`の行 = モデル呼び出し1回分の使用量 |
+| 取得値 | `usage.inputOther`（キャッシュ外の入力）、`inputCacheRead`、`inputCacheCreation`、`output`、`model`（例`moonshot-cn/kimi-k3`） |
+| 日時 | `time`（エポックミリ秒） |
+| 利用率・リセット時刻 | ローカルにもCLIコマンドにも無い |
+
+- 4つの値は互いに排他なので、`totalTokens`はその合計。推論トークンの内訳は無い。
+- `usageScope`は通常の呼び出しが`turn`、コンテキスト圧縮が`session`。直前に`llm.request`（`kind: compaction`）があり、別個の実リクエストなので両方数える（`session`はturnの小計ではない）。
+- 同じ値が`step.end`と`context.append_loop_event`にも重複して出るため、それらは読まない。
+- サブエージェント（`agent-0`…）はそれぞれ自分の`wire.jsonl`に書き、`main`には重複しないことを確認した。
+- レコードにIDが無いため、イベントIDは`kimi|<session>|<agent>|<time>|<行のFNV-1aハッシュ>`。再読み込みしても同じIDになる。
+- `credentials`、`oauth`、`server.token`など`~/.kimi-code`のそれ以外のファイルは開かない。
+
+## 2.5 ZCode — CLIのSQLite `model_usage` 【採用・デフォルトOFF】
+
+2026-12-21にZCode 0.15.0の実データ（13リクエスト）で確認した。
+
+| 項目 | 内容 |
+|---|---|
+| パス | `~/.zcode/cli/db/db.sqlite`（読み取り専用。`-wal`が無ければ`immutable=1`） |
+| 対象 | `model_usage`テーブル = モデルリクエスト1回につき1行 |
+| 取得値 | `input_tokens`（キャッシュ分を含む）、`cache_read_input_tokens`、`cache_creation_input_tokens`、`output_tokens`、`reasoning_tokens`、`model_id`（例`GLM-5.2`） |
+| 日時 | `completed_at`、無ければ`started_at`（エポックミリ秒） |
+| 利用率・リセット時刻 | ローカルには無い |
+
+- `input_tokens`はキャッシュ読み取りを含む（Anthropic形式の`input_tokens` 1447 + `cache_read` 7360 = 8807を確認）。保存時は排他な値に分け、`totalTokens`はZCodeの`computed_total_tokens`と同じ入力+出力。
+- `status = 'running'`の行は取り込まない。エラー・キャンセルの行も消費したトークンは数える。
+- イベントIDは`zcode|<model_usage.id>`。カーソルは取り込んだ最新時刻で、並列実行の完了順のずれに備えて毎回1時間さかのぼって読む（重複は無視される）。
+- `~/.zcode/cli/rollout/*.jsonl`にも同じ値があるが、DBの方が全リクエストを構造化して持つためDBを使う。
+
 ## 3. 不採用としたデータソース
 
 ### 3.1 `~/.codex/auth.json` 【不採用 — セキュリティ】
@@ -295,6 +363,14 @@ shutdownの値はセッション・モデル単位の累積値なので、前回
 
 ---
 
+### 3.7 そのほかのエージェントCLI（2026-12-21調査）【不採用】
+
+- Qoder CLI: セッションログに`input_tokens`等のフィールドはあるが、値が常に0で実測値として使えない。
+- Qwen Work（`~/.qwenworkcn`）: セッションログ・DBにトークン数が無い（モデル名も空）。
+- Gemini CLI: 個人向けは終了済みで、`~/.gemini/tmp`に会話・トークンの記録が残らない。後継はAntigravity CLI（§2.3）。
+- OpenClaw系（QClaw・StepClaw等）: QClawのセッションJSONLには`usage`があるが、モデル名が`modelroute`で実モデルが分からず、対象外と判断した。
+- DeepSeek・GLM・Qwenなどのモデル単体はログの発生源ではない。それらを使うCLI側で数える（例: GLMはZCode）。
+
 ## 4. 本アプリが採用する構成
 
 | Provider | ソース | `UsageSource` | 取得する値 |
@@ -303,6 +379,10 @@ shutdownの値はセッション・モデル単位の累積値なので、前回
 | Claudeプラン利用状況（任意） | Keychain + `api.anthropic.com/api/oauth/usage` | `.officialAPI`（ローカルログなしの場合） | **利用率・残量・リセット時刻** |
 | Codex | `~/.codex/sessions/*/*/*/rollout-*.jsonl` | `.localLog` | 上記 + **利用率・残量・リセット時刻**・推論トークン |
 | Copilot CLI（Windows） | `%USERPROFILE%\.copilot\session-state\*\events.jsonl` | `.localLog` | トークン内訳・モデル・履歴 |
+| Antigravity CLI（macOS、任意） | `~/.gemini/antigravity-cli/conversations/*.db` | `.localLog` | トークン内訳・thinking・モデル・履歴 |
+| Antigravity利用枠（任意） | `agy usage --json` | `.command`（会話履歴なしの場合） | **利用率・残量・リセット時刻**（Gemini / Claude・GPT） |
+| Kimi Code CLI（macOS、任意） | `~/.kimi-code/sessions/*/*/agents/*/wire.jsonl` | `.localLog` | トークン内訳・モデル・履歴 |
+| ZCode（macOS、任意） | `~/.zcode/cli/db/db.sqlite`（`model_usage`） | `.localLog` | トークン内訳・推論・モデル・履歴 |
 
 通常は有効なプロバイダーのログディレクトリだけを読む。OAuth連携を明示的に有効にした場合だけ、macOSではKeychain、WindowsではClaude homeの`.credentials.json`を読む。
 平文の認証ファイルには一切触れない。

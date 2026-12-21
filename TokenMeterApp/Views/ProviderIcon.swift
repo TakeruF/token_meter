@@ -11,9 +11,10 @@ struct ProviderIcon: View {
 
     var body: some View {
         Group {
-            // Copilot ships no bundled brand asset, so it falls back to an SF Symbol.
-            if providerID == .copilotCli {
-                Image(systemName: "chevron.left.forwardslash.chevron.right")
+            // Providers without a bundled brand asset (Copilot, Antigravity, Kimi Code,
+            // ZCode) fall back to an SF Symbol.
+            if let symbol = providerID.fallbackSymbolName {
+                Image(systemName: symbol)
                     .resizable()
                     .scaledToFit()
                     .fontWeight(.semibold)
@@ -57,12 +58,9 @@ struct MenuBarProviderIcon: View {
 
     static func statusBarImage(for providerID: UsageProviderID) -> NSImage? {
         let source: NSImage?
-        if providerID == .copilotCli {
+        if let symbol = providerID.fallbackSymbolName {
             // No bundled brand asset — use an SF Symbol mark instead.
-            source = NSImage(
-                systemSymbolName: "chevron.left.forwardslash.chevron.right",
-                accessibilityDescription: nil
-            )
+            source = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         } else {
             source = NSImage(named: providerID == .claudeCode ? "ClaudeLogo" : "CodexLogo")
         }
@@ -187,6 +185,19 @@ enum MenuBarCompactImage {
                 break
             }
             x += width
+        }
+    }
+}
+
+extension UsageProviderID {
+    /// The SF Symbol standing in for providers without a bundled brand asset.
+    var fallbackSymbolName: String? {
+        switch self {
+        case .claudeCode, .codex: return nil
+        case .copilotCli: return "chevron.left.forwardslash.chevron.right"
+        case .antigravityCli: return "sparkle"
+        case .kimiCode: return "moon"
+        case .zcode: return "z.square"
         }
     }
 }

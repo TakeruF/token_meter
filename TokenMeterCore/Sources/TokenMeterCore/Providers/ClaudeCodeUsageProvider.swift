@@ -33,9 +33,13 @@ public actor ClaudeCodeUsageProvider: UsageProvider {
         self.quotaService = quotaService
     }
 
-    public func setOAuthUsageEnabled(_ enabled: Bool) {
+    public func setOAuthUsageEnabled(_ enabled: Bool) async {
         oauthUsageEnabled = enabled
-        if !enabled { lastQuotaError = nil }
+        if !enabled {
+            lastQuotaError = nil
+            // Keep no copy of the token once the user has turned the check off.
+            await quotaService.clearCredentialCache()
+        }
     }
 
     public func checkAvailability() async -> ProviderAvailability {

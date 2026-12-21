@@ -52,7 +52,7 @@ struct SetupView: View {
                 Label("~/.claude/projects — Claude Code session logs (token counts only)", systemImage: "doc.text")
                 Label("~/.codex/sessions — Codex rollout logs (token counts, usage %, reset time)", systemImage: "doc.text")
                 Label("macOS Keychain item Claude Code-credentials — only when Claude usage checks are enabled", systemImage: "key")
-                Label("OAuth tokens are sent only to Anthropic and are never stored by Token Meter.", systemImage: "lock.shield")
+                Label("OAuth tokens are sent only to Anthropic. Token Meter keeps only the access token, in its own Keychain item.", systemImage: "lock.shield")
                 Label("Prompts and replies are never parsed or stored — only counts, times, and model names.", systemImage: "hand.raised")
             }
             .font(.caption)
@@ -198,6 +198,42 @@ struct ConnectionCard: View {
             return Step(
                 text: "Copilot CLI is present but has not written any session logs yet. Run a session and end it, and the usage will appear here.",
                 command: "copilot",
+                url: nil
+            )
+        case (.antigravityCli, .notInstalled):
+            return Step(
+                text: "No Antigravity CLI data found. Install it and run agy once. Token Meter does not need the CLI on your PATH — it only reads the conversation history.",
+                command: nil,
+                url: URL(string: "https://antigravity.google")
+            )
+        case (.antigravityCli, .noData):
+            return Step(
+                text: "Antigravity CLI is present but has not saved any conversations yet. Run agy once and the usage will appear here.",
+                command: "agy",
+                url: nil
+            )
+        case (.kimiCode, .notInstalled):
+            return Step(
+                text: "No Kimi Code CLI data found. Install it and run it once. Token Meter does not need the CLI on your PATH — it only reads the session logs.",
+                command: nil,
+                url: URL(string: "https://www.kimi.com/code")
+            )
+        case (.kimiCode, .noData):
+            return Step(
+                text: "Kimi Code CLI is present but has not written any session logs yet. Run kimi once and the usage will appear here.",
+                command: "kimi",
+                url: nil
+            )
+        case (.zcode, .notInstalled):
+            return Step(
+                text: "No ZCode data found. Install ZCode and run it once. Token Meter only reads its usage database.",
+                command: nil,
+                url: URL(string: "https://zcode.z.ai")
+            )
+        case (.zcode, .noData):
+            return Step(
+                text: "ZCode is present but has not recorded any usage yet. Run a task in ZCode and the usage will appear here.",
+                command: nil,
                 url: nil
             )
         case (.claudeCode, .notInstalled):
