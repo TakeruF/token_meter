@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Meter 1.4.2 Release Notes</title>
+  <style>
+    body { color: #252525; font: 15px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; line-height: 1.55; }
+    /* Sparkle's update dialog and browsers in Dark Mode: a fixed body color would override Sparkle's white text. */
+    :root { color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) {
+      body { color: #ececec; }
+      a { color: #419cff; }
+    }
+    .notes { max-width: 44rem; margin: 0 auto; padding: 1rem 1.5rem; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.1rem; margin-top: 1.75rem; }
+    h3 { font-size: 1rem; margin-top: 1.25rem; }
+    ul { padding-left: 1.3rem; }
+  </style>
+</head>
+<body>
+<div class="notes">
+<h1>Token Meter 1.4.2</h1>
+<h2>English</h2>
+<p>Quota colours now always match the percentage shown, and every quota bar takes its status colour.</p>
+<h3>Fixes</h3>
+<ul>
+<li><strong>Consistent status at the same percentage</strong>: The status (Normal, Caution, Low, Critical) is now decided by the whole percentage shown on screen. Before, “20% remaining” could appear as orange “Low” or yellow “Caution” depending on the hidden decimals. The same now applies at 10% and 50%, and to notification titles and the widget.</li>
+<li><strong>Quota bars in status colour</strong>: Some quota bars, such as Codex’s at “Low”, were drawn in the system accent blue instead of their status colour. All quota bars in the menu bar popover and the Dashboard now use the same colour as their status symbol.</li>
+<li>Release notes in the update dialog are now readable in Dark Mode.</li>
+</ul>
+<h3>System Requirements</h3>
+<ul>
+<li>macOS 14.0 or later</li>
+<li>Apple Silicon / Intel Mac (Universal Binary)</li>
+</ul>
+<h3>Installation</h3>
+<p>Choose “Check for Updates…” in the app menu, or unzip <code>TokenMeter-1.4.2.zip</code> and move <code>TokenMeter.app</code> to <code>/Applications</code>.</p>
+<p>The app is Developer ID signed and notarized by Apple. Sparkle verifies update ZIPs with an EdDSA signature.</p>
+<hr>
+<h2>日本語</h2>
+<p>残量の色が表示中の%と常に一致するようにし、すべての残量バーが状態の色で表示されるようにしました。</p>
+<h3>修正</h3>
+<ul>
+<li><strong>同じ%なら同じ状態に</strong>: 状態（Normal・Caution・Low・Critical）を、画面に表示している整数の%で判定するようにしました。これまでは、同じ「20% remaining」でも、表示されない小数部によってオレンジの「Low」になったり黄色の「Caution」になったりしていました。10%と50%の境目、通知のタイトル、ウィジェットも同じ判定になります。</li>
+<li><strong>残量バーを状態の色で表示</strong>: Codexの「Low」のときなど、一部の残量バーが状態の色ではなくシステムのアクセントカラー（青）で表示されていました。メニューバーのポップオーバーとダッシュボードのすべての残量バーが、状態アイコンと同じ色になります。</li>
+<li>アップデート画面のリリースノートが、ダークモードでも読めるようになりました。</li>
+</ul>
+<h3>動作環境</h3>
+<ul>
+<li>macOS 14.0以降</li>
+<li>Apple Silicon / Intel Mac（Universal Binary）</li>
+</ul>
+<h3>インストール</h3>
+<p>メニューの「Check for Updates…」から更新するか、<code>TokenMeter-1.4.2.zip</code>を展開し、<code>TokenMeter.app</code>を<code>/Applications</code>へ移動してください。</p>
+<p>アプリはDeveloper ID署名・Apple公証済みです。更新ZIPはSparkleのEdDSA署名で検証されます。</p>
+<hr>
+<h2>中文</h2>
+<p>额度颜色现在始终与显示的百分比一致，所有额度进度条也都会显示对应状态的颜色。</p>
+<h3>修复</h3>
+<ul>
+<li><strong>相同百分比显示相同状态</strong>：状态（Normal、Caution、Low、Critical）现在按屏幕上显示的整数百分比判定。此前同样显示“20% remaining”，可能因看不到的小数部分而显示为橙色“Low”或黄色“Caution”。10% 和 50% 的边界、通知标题和小组件也采用相同判定。</li>
+<li><strong>额度进度条显示状态颜色</strong>：部分额度进度条（例如 Codex 处于“Low”时）显示为系统强调色（蓝色），而不是状态颜色。现在菜单栏弹出窗口和仪表板中的所有额度进度条都与状态图标颜色一致。</li>
+<li>更新对话框中的发行说明在深色模式下也能正常阅读。</li>
+</ul>
+<h3>运行环境</h3>
+<ul>
+<li>macOS 14.0或更高版本</li>
+<li>Apple Silicon / Intel Mac（通用二进制）</li>
+</ul>
+<h3>安装方法</h3>
+<p>从应用菜单选择“Check for Updates…”，或解压<code>TokenMeter-1.4.2.zip</code>，将<code>TokenMeter.app</code>移至<code>/Applications</code>。</p>
+<p>应用已使用Developer ID签名并通过Apple公证。Sparkle使用EdDSA签名验证更新ZIP包。</p>
+<hr>
+<h2>한국어</h2>
+<p>남은 사용량의 색이 표시된 %와 항상 일치하고, 모든 사용량 막대가 상태 색으로 표시됩니다.</p>
+<h3>수정</h3>
+<ul>
+<li><strong>같은 %에는 같은 상태</strong>: 상태(Normal, Caution, Low, Critical)를 화면에 표시된 정수 %로 판정합니다. 이전에는 같은 “20% remaining”이라도 보이지 않는 소수점에 따라 주황색 “Low” 또는 노란색 “Caution”으로 표시되었습니다. 10%와 50% 경계, 알림 제목, 위젯도 같은 기준을 따릅니다.</li>
+<li><strong>사용량 막대를 상태 색으로 표시</strong>: Codex가 “Low”일 때 등 일부 사용량 막대가 상태 색 대신 시스템 강조 색(파란색)으로 표시되었습니다. 이제 메뉴 막대 팝오버와 대시보드의 모든 사용량 막대가 상태 아이콘과 같은 색을 사용합니다.</li>
+<li>업데이트 창의 릴리스 노트를 다크 모드에서도 읽을 수 있습니다.</li>
+</ul>
+<h3>작동 환경</h3>
+<ul>
+<li>macOS 14.0 이상</li>
+<li>Apple Silicon / Intel Mac (Universal Binary)</li>
+</ul>
+<h3>설치 방법</h3>
+<p>앱 메뉴에서 “Check for Updates…”를 선택하거나 <code>TokenMeter-1.4.2.zip</code>을 풀고 <code>TokenMeter.app</code>을 <code>/Applications</code>로 이동하세요.</p>
+<p>앱은 Developer ID로 서명되었으며 Apple 공증을 받았습니다. Sparkle은 EdDSA 서명으로 업데이트 ZIP을 검증합니다.</p>
+</div>
+</body>
+</html>
