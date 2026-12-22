@@ -907,9 +907,7 @@ struct WindowSummaryRow: View {
             }
 
             if let remaining = quota?.remainingRatio {
-                ProgressView(value: max(0, min(1, remaining)))
-                    .progressViewStyle(.linear)
-                    .tint(level.tint)
+                QuotaBar(value: remaining, tint: level.tint)
             }
 
             resetLine
