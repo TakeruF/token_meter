@@ -13,14 +13,22 @@ public enum UsageStatusLevel: String, Sendable, CaseIterable {
     /// "0% remaining" — we know nothing, rather than knowing it is empty.
     case unknown
 
+    /// Classifies by the whole percentage the UI shows, not the raw ratio, so the
+    /// same displayed number always gets the same level: a raw 19.6% is shown as
+    /// "20%" and must not be "Low" while a raw 20.2% (also "20%") is "Caution".
     public static func from(remainingRatio: Double?) -> UsageStatusLevel {
         guard let remainingRatio else { return .unknown }
-        switch remainingRatio {
-        case ..<0.10: return .critical
-        case ..<0.20: return .warning
-        case ..<0.50: return .caution
+        switch displayPercent(remainingRatio) {
+        case ..<10: return .critical
+        case ..<20: return .warning
+        case ..<50: return .caution
         default: return .normal
         }
+    }
+
+    /// The whole percentage shown for a remaining ratio (0.196 → 20).
+    public static func displayPercent(_ remainingRatio: Double) -> Int {
+        Int((remainingRatio * 100).rounded())
     }
 
     public var symbolName: String {

@@ -159,9 +159,8 @@ struct ProviderCard: View {
                 Spacer()
             }
 
-            ProgressView(value: max(0, min(1, remaining)))
-                .progressViewStyle(.linear)
-                .tint(level.tint)
+            QuotaBar(value: remaining, tint: level.tint)
+                .accessibilityElement()
                 .accessibilityLabel("\(providerID.displayName) quota remaining")
                 .accessibilityValue("\(Int((remaining * 100).rounded())) percent, \(level.label)")
 
@@ -480,9 +479,7 @@ struct QuotaWindowRow: View {
             }
 
             if let remaining = window.remainingRatio {
-                ProgressView(value: max(0, min(1, remaining)))
-                    .progressViewStyle(.linear)
-                    .tint(window.statusLevel.tint)
+                QuotaBar(value: remaining, tint: window.statusLevel.tint)
             }
 
             if let resetsAt = window.resetsAt {
@@ -580,6 +577,27 @@ struct FreshnessLabel: View {
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
         }
+    }
+}
+
+/// A remaining-quota bar drawn by hand. The linear `ProgressView` on macOS did
+/// not reliably take `.tint`: some cards showed the status colour while a "Low"
+/// card fell back to the system accent blue, contradicting its orange symbol.
+struct QuotaBar: View {
+    let value: Double
+    let tint: Color
+    var height: CGFloat = 6
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.quaternary)
+                Capsule()
+                    .fill(tint)
+                    .frame(width: geo.size.width * max(0, min(1, value)))
+            }
+        }
+        .frame(height: height)
     }
 }
 
